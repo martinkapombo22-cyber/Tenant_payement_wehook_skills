@@ -8,8 +8,8 @@
 
 ### 🌐 Live showcase
 
-**[▶ Open the live showcase](https://martinkapombo22-cyber.github.io/Tenant_payement_wehook_skills/)** — the polished HTML landing page ships in [`docs/index.html`](docs/index.html).
-To publish it (one step): **Settings → Pages → Deploy from a branch → `main` / `/docs` → Save**. The link above goes live instantly; it is the perfect storefront link for marketplace listings.
+**[▶ Preview the showcase instantly, no setup](https://raw.githack.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/main/docs/index.html)** — the HTML page renders directly in the browser straight from this repository.
+Prefer your own permanent URL? Enable **GitHub Pages** (Settings → Pages → Deploy from a branch → `main` / `/docs` → Save) and the page goes live at `https://martinkapombo22-cyber.github.io/Tenant_payement_wehook_skills/`. The page itself is [`docs/index.html`](docs/index.html).
 
 ### What buyers get in one purchase
 
