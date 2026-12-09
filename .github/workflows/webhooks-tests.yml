@@ -49,7 +49,7 @@ jobs:
             exit 1
           fi
 
-- name: Close stale verifier-failure issues on success
+      - name: Close stale verifier-failure issues on success
         if: success()
         continue-on-error: true
         env:
@@ -59,4 +59,3 @@ jobs:
           for id in $ids; do
             gh issue close "$id" -R "${{ github.repository }}" --reason completed || true
           done
-
