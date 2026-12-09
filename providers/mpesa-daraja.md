@@ -1,26 +1,26 @@
 # M-Pesa Daraja (Kenya, Safaricom) — STK Push
 
-## Clés à coller (5)
-| Champ | Où le trouver |
+## Keys to paste (5)
+| Field | Where to find it |
 |---|---|
 | `consumer_key` | Safaricom Daraja portal (developer.safaricom.co.ke) → My Apps → app → Consumer Key |
-| `consumer_secret` | même page → Consumer Secret |
-| `short_code` | Till/Paybill du tenant (ex: `174379` en sandbox) |
-| `passkey` | Daraja → Lipa Na M-Pesa → Passkey (ou fourni avec le shortcode de production) |
-| `callback_password` (optionnel) | identifiant/mot de passe Basic Auth exigé sur l'URL de callback si configuré |
+| `consumer_secret` | Same page → Consumer Secret |
+| `short_code` | The tenant's Till/Paybill (e.g. `174379` in sandbox) |
+| `passkey` | Daraja → Lipa Na M-Pesa → Passkey (or provided with the production shortcode) |
+| `callback_password` (optional) | username/password Basic Auth required on the callback URL if configured |
 
 ## Webhook (callback)
-- URL générée automatiquement: `https://{tenant_domain}/api/payments/mpesa/webhook`
-- Passée en `CallbackURL` lors de la création du STK Push (le client reçoit la pop-up de paiement sur son téléphone).
+- Generated automatically: `https://{tenant_domain}/api/payments/mpesa/webhook`
+- Passed as `CallbackURL` when creating the STK Push (the client gets the payment prompt on their phone).
 
-## Vérification appliquée par le système
-1. **Authentification du callback:** Basic Auth (callback_password) si configuré; sinon validation par correspondance `MerchantRequestID`/`CheckoutRequestID` avec une demande STK Push en attente côté système.
-2. Crédit uniquement sur `ResultCode = 0`; tout autre code = échec affiché au client.
-3. Idempotence sur `CheckoutRequestID`.
-4. Montant = `Amount` du callback, devise KES, comparé au montant de la demande STK d'origine (jamais crédité plus que demandé).
-5. Crédit en transaction DB avec verrou.
+## Verification applied by the system
+1. **Callback authentication:** Basic Auth (`callback_password`) if configured; otherwise validation by matching `MerchantRequestID`/`CheckoutRequestID` with a pending STK Push request on the system side.
+2. Credit only on `ResultCode = 0` (`ResultDesc = "The service request is processed successfully."`); any other code = failure shown to the client.
+3. Idempotency on `CheckoutRequestID`.
+4. Amount = the callback's `Amount`, currency KES, compared with the original STK request (never credit more than requested).
+5. Credit inside a DB transaction with a lock.
 
-## Particularités
-- Accès OAuth: le système obtient un token via `consumer_key`/`consumer_secret` (`GET /oauth/v1/generate?grant_type=client_credentials`), jamais stocké en clair.
-- Expiration STK: ~60 s; le client doit confirmer sur son téléphone.
-- Pour la RDC, utiliser Vodacom M-PESA via un agrégateur (voir `mobile-money-rdc.md`), pas Daraja.
+## Specifics
+- OAuth: the system gets a token via `consumer_key`/`consumer_secret` (`GET /oauth/v1/generate?grant_type=client_credentials`), never stored in plaintext.
+- STK expiry: ~60 s; the client must confirm on their phone.
+- For DRC, use Vodacom M-PESA through an aggregator (see `mobile-money-rdc.md`), not Daraja.
