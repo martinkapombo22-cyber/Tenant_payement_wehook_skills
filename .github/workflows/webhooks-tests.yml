@@ -12,6 +12,9 @@ on:
       - 'examples/**'
   workflow_dispatch:
 
+permissions:
+  issues: write
+
 jobs:
   php:
     runs-on: ubuntu-latest
@@ -30,4 +33,18 @@ jobs:
         run: php webhooks/tests/run_tests.php
 
       - name: Run Laravel verifier test suite
-        run: php examples/webhooks/tests/run_verifier_tests.php
+        run: |
+          set +e
+          php examples/webhooks/tests/run_verifier_tests.php > /tmp/verifier_out.txt 2>&1
+          code=$?
+          cat /tmp/verifier_out.txt
+          if [ "$code" -ne 0 ]; then
+            jq -n --arg b "$(head -c 50000 /tmp/verifier_out.txt)" \
+              '{title:("verifier suite failure on " + env.GITHUB_SHA), body:("[output] " + $b + " [/output]")}' > /tmp/payload.json
+            curl -s -X POST \
+              -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+              -H "Accept: application/vnd.github+json" \
+              -d @/tmp/payload.json \
+              "https://api.github.com/repos/${{ github.repository }}/issues"
+            exit 1
+          fi
