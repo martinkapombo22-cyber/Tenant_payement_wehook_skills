@@ -33,7 +33,7 @@ class PaystackVerifier extends AbstractWebhookVerifier
         $d = $r->json('data');
         return [
             (string) ($d['reference'] ?? ''), // tenant-local client reference (M2)
-            (int) round(((float) ($d['amount'] ?? 0)) * 100), // Paystack sends kobo/pesewas
+            (int) ($d['amount'] ?? 0), // Paystack already sends minor units (kobo/pesewas) — never re-multiply
             (string) ($d['currency'] ?? 'NGN'),
         ];
     }

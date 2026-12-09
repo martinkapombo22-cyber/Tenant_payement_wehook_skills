@@ -132,7 +132,7 @@ namespace Carbon {
         {
             $ts = is_numeric($t) ? (int) $t : strtotime((string) $t);
             if ($ts === false) {
-                throw new InvalidArgumentException('unparseable: ' . (string) $t);
+                throw new \InvalidArgumentException('unparseable: ' . (string) $t);
             }
             return new self((int) $ts);
         }
@@ -141,9 +141,9 @@ namespace Carbon {
 
         public static function createFromFormat($format, $time, $tz = null): self
         {
-            $d = DateTimeImmutable::createFromFormat((string) $format, (string) $time);
+            $d = \DateTimeImmutable::createFromFormat((string) $format, (string) $time);
             if ($d === false) {
-                throw new InvalidArgumentException('unparseable: ' . (string) $time);
+                throw new \InvalidArgumentException('unparseable: ' . (string) $time);
             }
             return new self($d->getTimestamp());
         }
