@@ -140,6 +140,28 @@
   pre .s { color: #37e6a8; }
   pre .f { color: #6d8cff; }
 
+  /* official brand icons (Simple Icons) with honest letter-badge fallback */
+  .gmark { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; margin-right: 7px; flex: none; }
+  .gmark img { width: 18px; height: 18px; display: block; }
+  .gmark::before {
+    content: attr(data-fb); display: none; font-size: 11px; font-weight: 800;
+    width: 18px; height: 18px; border-radius: 6px; background: var(--grad);
+    color: #0b0f17; align-items: center; justify-content: center;
+  }
+  .gmark.noicon::before { display: inline-flex; }
+  .gmark.noicon img { display: none; }
+  .gmark.big, .gmark.big img, .gmark.big::before { width: 34px; height: 34px; border-radius: 10px; font-size: 17px; }
+  .gmark.big { margin-right: 0; margin-bottom: 14px; }
+  .gmark.big::before { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
+
+  /* roadmap */
+  .road { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
+  .road-item { display: flex; gap: 16px; align-items: flex-start; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; }
+  .road-tag { flex: none; font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: var(--grad); color: #0b0f17; margin-top: 2px; }
+  .road-item.next .road-tag { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
+  .road-item b { display: block; margin-bottom: 4px; }
+  .road-item span { color: var(--muted); font-size: 14px; }
+
   /* reveal animation */
   .reveal { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s ease; }
   .reveal.on { opacity: 1; transform: none; }
@@ -213,28 +235,27 @@
     <p>Every verification scheme is taken from the provider's official documentation. No invented schemes.</p>
   </div>
   <div class="chips reveal">
-    <span class="chip">💳 Stripe</span>
-    <span class="chip">🅿️ PayPal</span>
-    <span class="chip">🪙 Cryptomus</span>
-    <span class="chip">🟡 Binance Pay</span>
-    <span class="chip">🔵 Coinbase Commerce</span>
-    <span class="chip">🔄 NowPayments</span>
-    <span class="chip">🟠 BTCPay Server</span>
-    <span class="chip">🟢 BitPay</span>
-    <span class="chip">🛰️ CoinGate</span>
-    <span class="chip">🪫 CoinPayments</span>
-    <span class="chip">🌍 CinetPay</span>
-    <span class="chip">📲 iKeePay</span>
-    <span class="chip">🚀 GeniusPay</span>
-    <span class="chip">🧾 Skrill</span>
-    <span class="chip">💰 Perfect Money</span>
-    <span class="chip">🌊 Flutterwave</span>
-    <span class="chip">📦 Paystack</span>
-    <span class="chip">📲 M-Pesa Daraja <small>(Kenya)</small></span>
-    <span class="chip">📱 Mobile Money DRC <small>(Orange · Airtel · M-PESA · Afrimoney)</small></span>
-    <span class="chip">🔧 Generic HMAC <small>(any documented gateway)</small></span>
+<span class="chip"><span class="gmark" data-fb="S"><img src="https://cdn.simpleicons.org/stripe/white" alt="Stripe" loading="lazy" onerror="this.closest('.gmark').classList.add('noicon')"></span>Stripe</span>
+    <span class="chip"><span class="gmark" data-fb="P"><img src="https://cdn.simpleicons.org/paypal/white" alt="PayPal" loading="lazy" onerror="this.closest('.gmark').classList.add('noicon')"></span>PayPal</span>
+    <span class="chip"><span class="gmark noicon" data-fb="C"></span>Cryptomus</span>
+    <span class="chip"><span class="gmark" data-fb="B"><img src="https://cdn.simpleicons.org/binance/white" alt="Binance" loading="lazy" onerror="this.closest('.gmark').classList.add('noicon')"></span>Binance Pay</span>
+    <span class="chip"><span class="gmark" data-fb="C"><img src="https://cdn.simpleicons.org/coinbase/white" alt="Coinbase" loading="lazy" onerror="this.closest('.gmark').classList.add('noicon')"></span>Coinbase Commerce</span>
+    <span class="chip"><span class="gmark noicon" data-fb="N"></span>NowPayments</span>
+    <span class="chip"><span class="gmark noicon" data-fb="B"></span>BTCPay Server</span>
+    <span class="chip"><span class="gmark noicon" data-fb="B"></span>BitPay</span>
+    <span class="chip"><span class="gmark noicon" data-fb="C"></span>CoinGate</span>
+    <span class="chip"><span class="gmark noicon" data-fb="C"></span>CoinPayments</span>
+    <span class="chip"><span class="gmark noicon" data-fb="C"></span>CinetPay</span>
+    <span class="chip"><span class="gmark noicon" data-fb="i"></span>iKeePay</span>
+    <span class="chip"><span class="gmark noicon" data-fb="G"></span>GeniusPay</span>
+    <span class="chip"><span class="gmark noicon" data-fb="S"></span>Skrill</span>
+    <span class="chip"><span class="gmark noicon" data-fb="P"></span>Perfect Money</span>
+    <span class="chip"><span class="gmark noicon" data-fb="F"></span>Flutterwave</span>
+    <span class="chip"><span class="gmark noicon" data-fb="P"></span>Paystack</span>
+    <span class="chip"><span class="gmark noicon" data-fb="M"></span>M-Pesa Daraja <small>(Kenya)</small></span>
+    <span class="chip"><span class="gmark noicon" data-fb="#"></span>Generic HMAC <small>(any documented gateway)</small></span>
   </div>
-  <p class="chips-note">8 crypto gateways · cards &amp; wallets · African mobile money · manual modes with admin validation</p>
+  <p class="chips-note">Official brand logos via Simple Icons where the brand publishes one. Gateways without an available official icon appear as neutral lettered badges — never invented. 8 crypto gateways · cards &amp; wallets · African mobile money · manual modes</p>
 </section>
 
 <section id="security">
@@ -285,6 +306,44 @@
   </div>
 </section>
 
+<section id="agents">
+  <div class="sec-head reveal">
+    <h2>Works with your <span class="grad-text">AI agent</span></h2>
+    <p>Drop-in skill format. Agents read SKILL.md and route themselves to the right file for each task.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card reveal"><span class="gmark big"><img src="https://cdn.simpleicons.org/mistralai/white" alt="Mistral AI" loading="lazy" onerror="this.closest('.gmark').classList.add('noicon')" data-fb="V"></span><h3>Vibe (Mistral AI)</h3><p>Native integration: published to the Mistral AI Registry as <b>tenant-payment-webhook-isolation</b> — load it with one click.</p></div>
+    <div class="card reveal"><span class="gmark big"><img src="https://cdn.simpleicons.org/claude/white" alt="Claude" loading="lazy" onerror="this.closest('.gmark').classList.add('noicon')" data-fb="C"></span><h3>Claude Code</h3><p>Clone into <b>.claude/skills/</b>; CLAUDE.md instructions included. The Claude icon is Anthropic's official logo.</p></div>
+    <div class="card reveal"><span class="gmark big"><img src="https://cdn.simpleicons.org/cursor/white" alt="Cursor" loading="lazy" onerror="this.closest('.gmark').classList.add('noicon')" data-fb="C"></span><h3>Cursor</h3><p>AGENTS.md at the repository root loads automatically and routes the agent per task.</p></div>
+    <div class="card reveal"><span class="gmark big"><img src="https://cdn.simpleicons.org/windsurf/white" alt="Windsurf" loading="lazy" onerror="this.closest('.gmark').classList.add('noicon')" data-fb="W"></span><h3>Windsurf</h3><p>Same AGENTS.md contract — zero extra configuration.</p></div>
+    <div class="card reveal"><span class="gmark big noicon" data-fb="G"></span><h3>ChatGPT / Codex</h3><p>Compatible with any AGENTS.md agent. No logo shown here: OpenAI withdrew its icon from public libraries, and this page never invents brand images.</p></div>
+    <div class="card reveal"><span class="gmark big"><img src="https://cdn.simpleicons.org/github/white" alt="GitHub" loading="lazy" onerror="this.closest('.gmark').classList.add('noicon')" data-fb="G"></span><h3>Any SKILL.md agent</h3><p>The open SKILL.md format works with any agent that supports it — the golden rules stay the same.</p></div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="sec-head reveal">
+    <h2>What's <span class="grad-text">next</span></h2>
+    <p>Published honestly — every buyer gets all future versions free via git.</p>
+  </div>
+  <div class="road reveal">
+    <div class="road-item"><span class="road-tag">v1.3</span><div><b>CI-tested Laravel verifiers &amp; zero-downtime key rotation</b><span>Executable test suite for the Laravel verifier classes in CI, plus dual-secret rotation (old + new secret accepted during transition, so no in-flight webhook is ever rejected).</span></div></div>
+    <div class="road-item"><span class="road-tag">v1.4</span><div><b>Per-gateway health-check endpoint</b><span>GET /webhooks/{gateway}/health lets buyers verify their installation without a real micro-transaction.</span></div></div>
+    <div class="road-item next"><span class="road-tag">v2.0</span><div><b>Refunds, queue-based processing &amp; multi-currency</b><span>Refund/chargeback events (Stripe charge.refunded, PayPal refund), acknowledge-first queue processing, and conversion rules for gateways notifying in crypto units.</span></div></div>
+  </div>
+</section>
+
+<section id="support">
+  <div class="sec-head reveal">
+    <h2>Support &amp; <span class="grad-text">updates</span></h2>
+  </div>
+  <div class="grid g3">
+    <div class="card reveal"><div class="icon">♻️</div><h3>Lifetime updates</h3><p>Every future version lands in the repository — pull and you are up to date. Versioned CHANGELOG, SemVer.</p></div>
+    <div class="card reveal"><div class="icon">🧾</div><h3>Resell rights included</h3><p>MIT license: commercial use, resale and sublicensing allowed. Golden rules and the strict contract must stay intact.</p></div>
+    <div class="card reveal"><div class="icon">💬</div><h3>Questions &amp; issues</h3><p>Open an issue on GitHub — responses and fixes ship with the next version. Auditable sources: every gateway guide links the provider's official documentation.</p></div>
+  </div>
+</section>
+
 </div>
 
 <footer>
@@ -292,6 +351,7 @@
     <p>© 2026 <a href="https://github.com/martinkapombo22-cyber" target="_blank" rel="noopener">martinkapombo22-cyber</a> · MIT License</p>
     <p style="margin-top:10px">PayPal, Stripe, Binance Pay, Coinbase Commerce, BTCPay, BitPay, CoinGate, CoinPayments, Cryptomus, NowPayments, CinetPay, Flutterwave, Paystack, Skrill, Perfect Money and M-Pesa are trademarks of their respective owners. This project is not affiliated with or endorsed by any of them.</p>
     <p style="margin-top:10px"><a href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills" target="_blank" rel="noopener">View the source on GitHub →</a></p>
+    <p style="margin-top:10px">Brand icons are the official logos of their owners, served via Simple Icons. Gateways without a published official icon appear as neutral lettered badges — no brand image is ever invented.</p>
   </div>
 </footer>
 
