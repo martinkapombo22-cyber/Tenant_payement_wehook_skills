@@ -2,6 +2,17 @@
 
 All notable changes to this skill are documented here. Format based on Keep a Changelog; versioning follows SemVer.
 
+## [1.1.0] - 2026-12-09
+
+### Added
+- `webhooks/`: standalone per-gateway webhook endpoints (`{gateway}_webhook.php`) for all 15 automated payment methods, framework-free PHP 8.2+ with a shared pipeline (`common.php`): tenant resolution by domain, gateway-exact signature verification, anti-replay, idempotency, transactional locked crediting, silent 204 responses.
+- `webhooks/tests/run_tests.php`: full test suite (valid/invalid signature, replay, duplicate idempotency, bonus crediting, unknown wallet, min limit) on in-memory SQLite, with stubbed gateway HTTP calls.
+- CI workflow `.github/workflows/webhooks-tests.yml`: PHP 8.2 syntax lint + test suite on every push and pull request.
+- PHP verifier classes for all gateways in `examples/webhooks/verifiers/` (Laravel reference port).
+
+### Changed
+- Repository language fully unified to English (ENFORCEMENT.md, TOKEN_EFFICIENCY.md, examples/, index docs).
+
 ## [1.0.0] - 2026-12-09
 
 ### Added

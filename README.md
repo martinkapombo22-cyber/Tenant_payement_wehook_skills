@@ -37,6 +37,7 @@ Built for any developer shipping a **multi-tenant white-label SaaS**, in any lan
 | `07_PROVIDERS_DIRECTORY.md` | SMM provider directory, auto-discovery, 1-click auto-provisioning |
 | `08_ACCEPTANCE_CHECKLIST.md` | Acceptance criteria |
 | `examples/` | Annotated reference implementations: **PHP/Laravel**, **Python/FastAPI**, **Node/Express** |
+| `webhooks/` | **Standalone per-gateway webhook endpoints** (`{gateway}_webhook.php`, framework-free PHP) + full test suite run by CI |
 | `providers/` | **No-code guides per payment method**: keys to paste, where to find them, signature scheme |
 
 ## Covered gateways (`providers/`)
