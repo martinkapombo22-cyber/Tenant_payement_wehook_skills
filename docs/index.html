@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tenant Payment Webhook Isolation — 19-Gateway No-Code Payment Orchestrator</title>
+<meta name="description" content="Multi-tenant no-code payment orchestrator: 19 automated gateways, hardened webhook security, tenant isolation. Laravel / PHP 8.2, Python and Node ports. MIT licensed.">
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: rgba(255,255,255,.04);
+    --border: rgba(255,255,255,.09);
+    --text: #e7ecf3;
+    --muted: #97a3b6;
+    --accent: #6d8cff;
+    --accent2: #37e6a8;
+    --grad: linear-gradient(135deg, #6d8cff 0%, #a86dff 50%, #37e6a8 100%);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6; overflow-x: hidden;
+  }
+  ::selection { background: rgba(109,140,255,.35); }
+
+  /* animated background blobs */
+  .blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .22; animation: drift 24s ease-in-out infinite alternate; }
+  .blob.b1 { width: 480px; height: 480px; background: #6d8cff; top: -120px; left: -80px; }
+  .blob.b2 { width: 420px; height: 420px; background: #a86dff; top: 30%; right: -120px; animation-delay: -8s; }
+  .blob.b3 { width: 380px; height: 380px; background: #37e6a8; bottom: -140px; left: 35%; animation-delay: -16s; }
+  @keyframes drift { to { transform: translate(60px, 40px) scale(1.15); } }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* nav */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(14px); background: rgba(11,15,23,.72);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
+  .logo { font-weight: 700; font-size: 15px; letter-spacing: .3px; text-decoration: none; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .logo .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 12px #6d8cff; }
+  .nav-links { display: flex; gap: 22px; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color .2s; }
+  .nav-links a:hover { color: var(--text); }
+  @media (max-width: 720px) { .nav-links { display: none; } }
+
+  /* hero */
+  header { text-align: center; padding: 96px 0 60px; }
+  .pill {
+    display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 13px;
+    border: 1px solid var(--border); background: var(--panel); color: var(--muted); margin-bottom: 22px;
+  }
+  .pill b { color: var(--accent2); font-weight: 600; }
+  h1 { font-size: clamp(34px, 5.5vw, 56px); line-height: 1.12; font-weight: 800; letter-spacing: -1px; }
+  .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tagline { color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); max-width: 640px; margin: 20px auto 34px; }
+  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 13px 26px; border-radius: 12px; font-weight: 600; font-size: 15px;
+    text-decoration: none; transition: transform .18s, box-shadow .18s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary { background: var(--grad); color: #0b0f17; box-shadow: 0 8px 28px rgba(109,140,255,.35); }
+  .btn.ghost { border: 1px solid var(--border); color: var(--text); background: var(--panel); }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 64px 0 0; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 22px 14px; }
+  .stat .num { font-size: 30px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat .lbl { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+  /* sections */
+  section { padding: 84px 0; }
+  .sec-head { text-align: center; margin-bottom: 48px; }
+  .sec-head h2 { font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -.5px; }
+  .sec-head p { color: var(--muted); max-width: 560px; margin: 12px auto 0; }
+
+  .grid { display: grid; gap: 16px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 920px) { .g3, .g4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .g3, .g4 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 26px 22px;
+    transition: transform .22s, border-color .22s, box-shadow .22s;
+  }
+  .card:hover { transform: translateY(-5px); border-color: rgba(109,140,255,.45); box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  .card .icon { font-size: 26px; margin-bottom: 12px; }
+  .card h3 { font-size: 17px; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 14px; }
+
+  /* gateway chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .chip {
+    padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--panel); font-size: 14px; color: var(--text);
+    transition: transform .18s, border-color .18s;
+  }
+  .chip:hover { transform: translateY(-2px) scale(1.04); border-color: var(--accent); }
+  .chip small { color: var(--muted); }
+  .chips-note { text-align: center; color: var(--muted); font-size: 13px; margin-top: 22px; }
+
+  /* pipeline */
+  .steps { counter-reset: step; display: grid; gap: 12px; max-width: 680px; margin: 0 auto; }
+  .step {
+    display: flex; gap: 16px; align-items: flex-start; padding: 16px 18px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .step::before {
+    counter-increment: step; content: counter(step, decimal-leading-zero);
+    color: var(--accent); font-weight: 800; font-size: 15px; margin-top: 2px;
+  }
+  .step div b { display: block; font-size: 15px; }
+  .step div span { color: var(--muted); font-size: 14px; }
+
+  /* code */
+  pre {
+    background: #0d1320; border: 1px solid var(--border); border-radius: 16px;
+    padding: 22px; overflow-x: auto; font-size: 13.5px; line-height: 1.75;
+    max-width: 720px; margin: 0 auto;
+  }
+  pre .c { color: #5b6b84; }
+  pre .k { color: #a86dff; }
+  pre .s { color: #37e6a8; }
+  pre .f { color: #6d8cff; }
+
+  /* reveal animation */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.on { opacity: 1; transform: none; }
+
+  footer { border-top: 1px solid var(--border); padding: 44px 0 60px; color: var(--muted); font-size: 13px; text-align: center; }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  .badge-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+  .badge-row img { height: 22px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="logo" href="#"><span class="dot"></span>Tenant Payment Webhook Isolation</a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#gateways">Gateways</a>
+      <a href="#security">Security</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<header>
+  <span class="pill">AI Skill · <b>v1.2.0</b> · MIT licensed · CI-tested</span>
+  <h1>19 payment gateways.<br><span class="grad-text">Zero code for your tenants.</span></h1>
+  <p class="tagline">A multi-tenant, no-code payment orchestrator with hardened webhook security: each tenant only pastes their own API keys. The system generates webhooks, verifies signatures, isolates data, and credits balances.</p>
+  <div class="cta-row">
+    <a class="btn primary" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills" target="_blank" rel="noopener">★ Get it on GitHub</a>
+    <a class="btn ghost" href="#security">Explore the security</a>
+  </div>
+  <div class="badge-row">
+    <img src="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/actions/workflows/webhooks-tests.yml/badge.svg" alt="CI: webhook tests">
+    <img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT">
+    <img src="https://img.shields.io/badge/gateways-19%20automated-blue" alt="19 automated gateways">
+    <img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4" alt="PHP 8.2+">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num" data-count="19">0</div><div class="lbl">automated gateways</div></div>
+    <div class="stat"><div class="num" data-count="120" data-suffix="+">0</div><div class="lbl">CI test assertions</div></div>
+    <div class="stat"><div class="num" data-count="20">0</div><div class="lbl">MUST / NEVER security rules</div></div>
+    <div class="stat"><div class="num" data-count="3">0</div><div class="lbl">language ports (PHP, Python, Node)</div></div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="sec-head reveal">
+    <h2>Everything is handled <span class="grad-text">for you</span></h2>
+    <p>The white-label SaaS principle: your tenants paste keys, the system does the rest.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card reveal"><div class="icon">🔐</div><h3>Total tenant isolation</h3><p>Every key, webhook, transaction and balance belongs to exactly one tenant_id. No cross-tenant access, ever.</p></div>
+    <div class="card reveal"><div class="icon">🧩</div><h3>True no-code</h3><p>Gateway catalog with per-provider guides. The tenant pastes only the listed keys; the webhook URL is generated automatically.</p></div>
+    <div class="card reveal"><div class="icon">🛡️</div><h3>Hostile-until-proven webhooks</h3><p>HMAC over the raw body, constant-time compare, anti-replay under 5 minutes, idempotency on every event id.</p></div>
+    <div class="card reveal"><div class="icon">👻</div><h3>Secrets never re-exposed</h3><p>Encrypted storage, masked display, zero-exposure key rotation. No secret ever reaches a log, toast or API response.</p></div>
+    <div class="card reveal"><div class="icon">💼</div><h3>5 commercial rules per method</h3><p>Description, bonus, extra fee, minimum lifetime spent, min/max limits — all enforced server-side, in one computation order.</p></div>
+    <div class="card reveal"><div class="icon">⚡</div><h3>Token-efficient AI skill</h3><p>Lazy routing, one file per task, rule codes instead of quoted paragraphs. Cheap to run with any AI agent.</p></div>
+  </div>
+</section>
+
+<section id="gateways">
+  <div class="sec-head reveal">
+    <h2>The <span class="grad-text">gateway catalog</span></h2>
+    <p>Every verification scheme is taken from the provider's official documentation. No invented schemes.</p>
+  </div>
+  <div class="chips reveal">
+    <span class="chip">💳 Stripe</span>
+    <span class="chip">🅿️ PayPal</span>
+    <span class="chip">🪙 Cryptomus</span>
+    <span class="chip">🟡 Binance Pay</span>
+    <span class="chip">🔵 Coinbase Commerce</span>
+    <span class="chip">🔄 NowPayments</span>
+    <span class="chip">🟠 BTCPay Server</span>
+    <span class="chip">🟢 BitPay</span>
+    <span class="chip">🛰️ CoinGate</span>
+    <span class="chip">🪫 CoinPayments</span>
+    <span class="chip">🌍 CinetPay</span>
+    <span class="chip">📲 iKeePay</span>
+    <span class="chip">🚀 GeniusPay</span>
+    <span class="chip">🧾 Skrill</span>
+    <span class="chip">💰 Perfect Money</span>
+    <span class="chip">🌊 Flutterwave</span>
+    <span class="chip">📦 Paystack</span>
+    <span class="chip">📲 M-Pesa Daraja <small>(Kenya)</small></span>
+    <span class="chip">📱 Mobile Money DRC <small>(Orange · Airtel · M-PESA · Afrimoney)</small></span>
+    <span class="chip">🔧 Generic HMAC <small>(any documented gateway)</small></span>
+  </div>
+  <p class="chips-note">8 crypto gateways · cards &amp; wallets · African mobile money · manual modes with admin validation</p>
+</section>
+
+<section id="security">
+  <div class="sec-head reveal">
+    <h2>Security is the <span class="grad-text">pipeline</span></h2>
+    <p>Every automatic deposit passes these stages in order. Any failure answers 200/204 silently and credits nothing.</p>
+  </div>
+  <div class="steps reveal">
+    <div class="step"><div><b>Tenant &amp; method resolution</b><span>Tenant by domain, method by gateway slug. Unknown pair: dropped.</span></div></div>
+    <div class="step"><div><b>Signature over the RAW body</b><span>Constant-time HMAC compare. Server-side re-verification (fail-closed) for gateways without a trusted local signature.</span></div></div>
+    <div class="step"><div><b>Anti-replay</b><span>Provider event timestamps older than 5 minutes are rejected.</span></div></div>
+    <div class="step"><div><b>Idempotency</b><span>Unique (tenant_id, provider_event_id). Duplicates acknowledge silently, never re-credit.</span></div></div>
+    <div class="step"><div><b>Amount &amp; currency validation</b><p class="hidden"></p><span>Min/max limits re-checked server-side on every webhook.</span></div></div>
+    <div class="step"><div><b>Commercial rules</b><span>Fee charged to the client, bonus credited on top — from the gross amount, inside the transaction.</span></div></div>
+    <div class="step"><div><b>Transactional crediting</b><span>One DB transaction: insert event, lock the balance row, insert the wallet transaction, commit.</span></div></div>
+  </div>
+  <br>
+  <pre><span class="c">// The golden rule: never credit without proof, never outside a transaction</span>
+<span class="k">if</span> (!<span class="f">signatureValid</span>($rawBody, $secret))      <span class="k">return</span> <span class="f">silent204</span>();        <span class="c">// M4</span>
+<span class="k">if</span> (<span class="f">isReplay</span>($event))  <span class="k">return</span> <span class="f">silent204</span>();        <span class="c">// M5</span>
+<span class="f">DB</span>::<span class="f">transaction</span>(<span class="k">function</span> () <span class="k">use</span> ($event) {
+    <span class="f">lockBalanceRow</span>();                            <span class="c">// M7</span>
+    <span class="k">if</span> (<span class="f">alreadyProcessed</span>($event)) <span class="k">return</span>;        <span class="c">// M6</span>
+    <span class="f">credit</span>($gross, $bonus);                       <span class="c">// M9</span>
+});</pre>
+</section>
+
+<section id="install">
+  <div class="sec-head reveal">
+    <h2>Install with <span class="grad-text">any AI agent</span></h2>
+    <p>Works with Vibe, Claude Code, Codex, Cursor, Windsurf and any agent supporting the SKILL.md format.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card reveal"><div class="icon">💜</div><h3>Vibe</h3><p>Copy the repository into your Vibe Skills space, or use the published registry skill <b>tenant-payment-webhook-isolation</b>.</p></div>
+    <div class="card reveal"><div class="icon">🤖</div><h3>Claude Code</h3><p>git clone the repo into <b>.claude/skills/</b> — the skill loads automatically on any multi-tenant payment task.</p></div>
+    <div class="card reveal"><div class="icon">⌨️</div><h3>Codex · Cursor · Windsurf</h3><p>AGENTS.md at the root loads automatically and routes the agent to the right file for each task.</p></div>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="sec-head reveal">
+    <h2>Commercial-friendly <span class="grad-text">from day one</span></h2>
+  </div>
+  <div class="grid g3">
+    <div class="card reveal"><div class="icon">📜</div><h3>MIT license</h3><p>Commercial use, resale and sublicensing allowed. Golden rules and the strict contract must stay intact in redistributions.</p></div>
+    <div class="card reveal"><div class="icon">✅</div><h3>CI-verified quality</h3><p>Every push runs PHP 8.2 syntax lint and a full webhook test suite: valid/invalid signatures, replays, duplicates, crediting with bonus.</p></div>
+    <div class="card reveal"><div class="icon">🔗</div><h3>Sources you can audit</h3><p>Every gateway guide links the official documentation of its verification scheme. Nothing is invented.</p></div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 <a href="https://github.com/martinkapombo22-cyber" target="_blank" rel="noopener">martinkapombo22-cyber</a> · MIT License</p>
+    <p style="margin-top:10px">PayPal, Stripe, Binance Pay, Coinbase Commerce, BTCPay, BitPay, CoinGate, CoinPayments, Cryptomus, NowPayments, CinetPay, Flutterwave, Paystack, Skrill, Perfect Money and M-Pesa are trademarks of their respective owners. This project is not affiliated with or endorsed by any of them.</p>
+    <p style="margin-top:10px"><a href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills" target="_blank" rel="noopener">View the source on GitHub →</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // scroll-reveal
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+
+  // count-up stats
+  var counted = false;
+  function countUp() {
+    document.querySelectorAll('.stat .num').forEach(function (el) {
+      var target = parseInt(el.getAttribute('data-count'), 10);
+      var suffix = el.getAttribute('data-suffix') || '';
+      var t0 = null;
+      function tick(t) {
+        if (!t0) t0 = t;
+        var p = Math.min((t - t0) / 1200, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+  window.addEventListener('scroll', function () {
+    var st = document.querySelector('.stats');
+    if (!counted && st && st.getBoundingClientRect().top < window.innerHeight) { counted = true; countUp(); }
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

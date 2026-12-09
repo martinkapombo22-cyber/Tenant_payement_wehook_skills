@@ -6,6 +6,10 @@
 ![Gateways](https://img.shields.io/badge/payment%20gateways-19%20automated-blue)
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
 
+### 🌐 Live showcase
+
+A polished HTML landing page ships in [`docs/index.html`](docs/index.html). View it on GitHub, or enable **GitHub Pages** (Settings → Pages → Deploy from branch → `main` / `docs`) to publish it at `https://martinkapombo22-cyber.github.io/Tenant_payement_wehook_skills/`.
+
 ### What buyers get in one purchase
 
 - **19 automated payment gateways** ready to plug in (cards, PayPal, 8 crypto gateways, African mobile money), each with its officially documented verification scheme and full test coverage.
