@@ -1,5 +1,5 @@
 <?php
-// examples/services/DepositCreditService.php — ordre de calcul unique (M7, M9)
+// examples/services/DepositCreditService.php — single calculation order (M7, M9)
 
 namespace App\Payments;
 
@@ -12,20 +12,20 @@ use Illuminate\Support\Facades\DB;
 class DepositCreditService
 {
     /**
-     * À appeler UNIQUEMENT depuis une DB::transaction existante (M7).
-     * Ordre de calcul (04_COMMERCIAL_RULES.md):
-     *   total_due  = gross * (1 + extra_fee_percent / 100)  // ce que paie le client
-     *   credited   = gross * (1 + bonus_percent / 100)      // ce qui est crédité
+     * Must ONLY be called from an existing DB::transaction (M7).
+     * Calculation order (04_COMMERCIAL_RULES.md):
+     *   total_due  = gross * (1 + extra_fee_percent / 100)  // what the client pays
+     *   credited   = gross * (1 + bonus_percent / 100)      // what gets credited
      */
     public function credit(Tenant $tenant, TenantPaymentMethod $method, string $clientRef, int $amountMinor, string $currency): WalletTransaction
     {
         if (! DB::transactionLevel()) {
-            throw new \LogicException('DepositCreditService::credit doit être appelé dans une DB::transaction'); // M7
+            throw new \LogicException('DepositCreditService::credit must be called inside a DB::transaction'); // M7
         }
 
         $wallet = Wallet::where('tenant_id', $tenant->id)
             ->where('client_ref', $clientRef)
-            ->lockForUpdate() // M7: verrouillage de la ligne de solde
+            ->lockForUpdate() // M7: balance row lock
             ->firstOrFail();
 
         $bonus = (int) round($amountMinor * ((float) $method->bonus_percent / 100)); // M9

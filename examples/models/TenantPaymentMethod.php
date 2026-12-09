@@ -1,5 +1,5 @@
 <?php
-// examples/models/TenantPaymentMethod.php — modèles avec casts chiffrés (M2) et scopes (M1)
+// examples/models/TenantPaymentMethod.php — models with encrypted casts (M2) and scopes (M1)
 
 namespace App\Models;
 
@@ -12,7 +12,7 @@ class TenantPaymentMethod extends Model
     public $incrementing = false;
 
     protected $casts = [
-        'credentials' => 'encrypted:array', // M2: secrets chiffrés en base
+        'credentials' => 'encrypted:array', // M2: secrets encrypted at rest
         'bonus_percent' => 'decimal:2',
         'extra_fee_percent' => 'decimal:2',
         'min_total_spent' => 'decimal:2',
@@ -22,20 +22,20 @@ class TenantPaymentMethod extends Model
         'is_active' => 'boolean',
     ];
 
-    protected $hidden = ['credentials']; // jamais sérialisé tel quel
+    protected $hidden = ['credentials']; // never serialized as-is
 
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
     }
 
-    // M1: scope obligatoire — tout accès passe par ce scope
+    // M1: mandatory scope — every access goes through it
     public function scopeForTenant($query, string $tenantId)
     {
         return $query->where('tenant_id', $tenantId);
     }
 
-    // M3: masquage pour l'affichage — la valeur brute n'est JAMAIS rendue
+    // M3: display masking — the raw value is NEVER returned
     public function maskedCredentials(): array
     {
         $out = [];
@@ -45,13 +45,13 @@ class TenantPaymentMethod extends Model
         return $out;
     }
 
-    // N7: update sans écraser un secret existant par une valeur vide/masquée
+    // N7: update without overwriting an existing secret with an empty/masked value
     public function mergeCredentials(array $submitted): void
     {
         $credentials = $this->credentials ?? [];
         foreach ($submitted as $k => $v) {
             if ($v === '' || str_contains((string) $v, '*')) {
-                continue; // garder la valeur chiffrée existante
+                continue; // keep the existing encrypted value
             }
             $credentials[$k] = $v;
         }

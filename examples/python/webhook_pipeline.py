@@ -1,27 +1,26 @@
 # examples/python/webhook_pipeline.py
-# Pipeline webhook multi-tenant de référence — FastAPI / SQLAlchemy (PostgreSQL).
-# Conforme a ENFORCEMENT.md : M1, M4, M5, M6, M7, M8, N3, N9.
+# Multi-tenant webhook reference pipeline — FastAPI / SQLAlchemy (PostgreSQL).
+# Compliant with ENFORCEMENT.md: M1, M4, M5, M6, M7, M8, N3, N9.
 
 import hashlib
 import hmac
 import time
-from typing import Any
 
 from fastapi import APIRouter, Request
 from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-MAX_AGE_SECONDS = 300  # M5: anti-rejeu < 5 minutes
+MAX_AGE_SECONDS = 300  # M5: anti-replay < 5 minutes
 
 router = APIRouter()
 
 
 class WebhookVerifier:
-    """Base HMAC-SHA256 (adaptez le scheme par passerelle, voir providers/*.md)."""
+    """HMAC-SHA256 base (adapt the scheme per gateway, see providers/*.md)."""
 
     def __init__(self, raw_body: bytes, headers: dict, payload: dict, credentials: dict):
-        self.raw = raw_body          # M4: TOUJOURS le corps brut, jamais re-encode
+        self.raw = raw_body          # M4: ALWAYS the raw body, never re-encoded
         self.headers = headers
         self.payload = payload
         self.credentials = credentials
@@ -31,16 +30,16 @@ class WebhookVerifier:
             self.credentials["webhook_secret"].encode(), self.raw, hashlib.sha256
         ).hexdigest()
         provided = self.headers.get("x-signature", "")
-        return hmac.compare_digest(expected, provided)  # temps constant
+        return hmac.compare_digest(expected, provided)  # constant time
 
     def event_id(self) -> str:
         return str(self.payload.get("id", ""))
 
     def event_time(self) -> int:
-        return int(self.payload.get("created_at", 0))  # epoch secondes
+        return int(self.payload.get("created_at", 0))  # epoch seconds
 
     def deposit(self) -> tuple[str, int, str]:
-        # (client_ref, montant en unites mineures, devise)
+        # (client_ref, amount in minor units, currency)
         return (
             str(self.payload["order_id"]),
             int(round(float(self.payload["amount"]) * 100)),
@@ -52,13 +51,13 @@ class WebhookVerifier:
 async def payment_webhook(request: Request, gateway: str):
     raw = await request.body()
 
-    # M1: resolution du tenant par DOMAINE, methode scopee par tenant
+    # M1: tenant resolution by DOMAIN, method scoped by tenant
     with Session(request.app.state.engine) as session, session.begin():  # M7
         tenant = session.scalar(
             select(Tenant).where(Tenant.domain == request.url.host)
         )
         if tenant is None:
-            return Response(status_code=204)  # M8: silencieux
+            return Response(status_code=204)  # M8: silent
 
         method = session.scalar(
             select(TenantPaymentMethod)
@@ -69,7 +68,7 @@ async def payment_webhook(request: Request, gateway: str):
         if method is None:
             return Response(status_code=204)
 
-        v = WebhookVerifier(raw, dict(request.headers), request.app.state.json(raw), method.credentials)
+        v = WebhookVerifier(raw, dict(request.headers), json.loads(raw), method.credentials)
 
         # M4 -> M5 -> M6
         if not v.signature_valid():
@@ -82,13 +81,13 @@ async def payment_webhook(request: Request, gateway: str):
             .where(WebhookEvent.tenant_id == tenant.id)
             .where(WebhookEvent.provider_event_id == v.event_id())
         ):
-            return Response(status_code=204)  # doublon
+            return Response(status_code=204)  # duplicate
 
         client_ref, amount_minor, currency = v.deposit()
         if amount_minor <= 0:
             return Response(status_code=204)
 
-        # M7: insertion idempotente + verrou + credit dans la MEME transaction
+        # M7: idempotent insert + row lock + credit in the SAME transaction
         session.add(
             WebhookEvent(
                 tenant_id=tenant.id,
@@ -101,7 +100,7 @@ async def payment_webhook(request: Request, gateway: str):
             select(Wallet)
             .where(Wallet.tenant_id == tenant.id)
             .where(Wallet.client_ref == client_ref)
-            .with_for_update()  # M7: verrouillage de ligne
+            .with_for_update()  # M7: row locking
         )
         bonus = round(amount_minor * float(method.bonus_percent or 0) / 100)  # M9
         wallet.balance_minor += amount_minor + bonus
@@ -119,5 +118,5 @@ async def payment_webhook(request: Request, gateway: str):
     return Response(status_code=204)  # M8
 
 
-# N9: les secrets ne quittent jamais la base en clair.
-# N3: le payload stocke est sanitise (pas de signature/secret) par le modele WebhookEvent.
+# N9: secrets never leave the database in plaintext.
+# N3: the stored payload is sanitized (no signature/secret) by the WebhookEvent model.

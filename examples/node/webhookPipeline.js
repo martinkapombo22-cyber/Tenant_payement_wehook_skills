@@ -1,14 +1,14 @@
 // examples/node/webhookPipeline.js
-// Pipeline webhook multi-tenant de reference — Express + Prisma (PostgreSQL).
-// Conforme a ENFORCEMENT.md : M1, M4, M5, M6, M7, M8, N3, N9.
+// Multi-tenant webhook reference pipeline — Express + Prisma (PostgreSQL).
+// Compliant with ENFORCEMENT.md: M1, M4, M5, M6, M7, M8, N3, N9.
 
 const crypto = require('crypto');
 
-const MAX_AGE_SECONDS = 300; // M5: anti-rejeu < 5 minutes
+const MAX_AGE_SECONDS = 300; // M5: anti-replay < 5 minutes
 
 /**
- * Base HMAC-SHA256 (adaptez le scheme par passerelle, voir providers/*.md).
- * M4: TOUJOURS verifier sur le corps brut (req.rawBody via express.raw).
+ * HMAC-SHA256 base (adapt the scheme per gateway, see providers/*.md).
+ * M4: ALWAYS verify against the raw body (req.rawBody via express.raw).
  */
 function signatureValid(rawBody, headers, credentials) {
   const expected = crypto
@@ -16,21 +16,21 @@ function signatureValid(rawBody, headers, credentials) {
     .update(rawBody)
     .digest('hex');
   const provided = headers['x-signature'] || '';
-  return crypto.timingSafeEqual(
-    Buffer.from(expected),
-    Buffer.from(provided.padEnd(expected.length)) // temps constant
-  ) && expected.length === provided.length;
+  return (
+    expected.length === provided.length &&
+    crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(provided)) // constant time
+  );
 }
 
-// POST /api/payments/:gateway/webhook  (montee avec express.raw pour garder le corps brut)
+// POST /api/payments/:gateway/webhook  (mounted with express.raw to keep the raw body)
 async function paymentWebhook(req, res, next) {
   try {
     const { gateway } = req.params;
     const rawBody = req.rawBody;
 
-    // M1: resolution du tenant par DOMAINE, methode scopee par tenant
+    // M1: tenant resolution by DOMAIN, method scoped by tenant
     const tenant = await prisma.tenant.findUnique({ where: { domain: req.hostname } });
-    if (!tenant) return res.status(204).end(); // M8: silencieux
+    if (!tenant) return res.status(204).end(); // M8: silent
 
     const method = await prisma.tenantPaymentMethod.findUnique({
       where: { tenantId_gateway: { tenantId: tenant.id, gateway } },
@@ -52,12 +52,12 @@ async function paymentWebhook(req, res, next) {
     const duplicate = await prisma.paymentWebhookEvent.findUnique({
       where: { tenantId_providerEventId: { tenantId: tenant.id, providerEventId: String(payload.id) } },
     });
-    if (duplicate) return res.status(204).end(); // idempotence
+    if (duplicate) return res.status(204).end(); // idempotency
 
     const amountMinor = Math.round(parseFloat(payload.amount) * 100);
     if (amountMinor <= 0) return res.status(204).end();
 
-    // M7: insertion idempotente + verrou + credit dans la MEME transaction
+    // M7: idempotent insert + lock + credit in the SAME transaction
     await prisma.$transaction(async (tx) => {
       await tx.paymentWebhookEvent.create({
         data: {
@@ -65,7 +65,7 @@ async function paymentWebhook(req, res, next) {
           paymentMethodId: method.id,
           providerEventId: String(payload.id), // unique (tenantId, providerEventId) -> M6
           status: 'processed',
-          payload: sanitize(payload), // N3: pas de signature/secret
+          payload: sanitize(payload), // N3: no signature/secret
         },
       });
 
@@ -93,17 +93,17 @@ async function paymentWebhook(req, res, next) {
 
     return res.status(204).end(); // M8
   } catch (err) {
-    return res.status(204).end(); // M8: jamais d'echo ni de fuite d'erreur
+    return res.status(204).end(); // M8: never echo or leak errors
   }
 }
 
-// N3: ne jamais stocker/logger le brut contenant signature ou secrets
+// N3: never store/log raw content containing signatures or secrets
 function sanitize(payload) {
   const data = { ...payload };
   for (const k of ['sign', 'signature', 'hash', 'secret']) delete data[k];
   return data;
 }
 
-// N9: les secrets ne quittent jamais la base en clair (chiffrement app-side dans credentials JSON).
+// N9: secrets never leave the database in plaintext (app-side encryption inside the credentials JSON).
 
 module.exports = { paymentWebhook };

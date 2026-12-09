@@ -8,14 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Passerelles de paiement par tenant (no-code)
+        // Per-tenant payment gateways (no-code)
         Schema::create('tenant_payment_methods', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
             $table->string('gateway', 50);
             $table->string('display_name', 100);
             $table->string('icon', 255)->nullable();
-            $table->jsonb('credentials');              // cast 'encrypted:array'
+            $table->jsonb('credentials');              // 'encrypted:array' cast
             $table->text('description')->nullable();
             $table->decimal('bonus_percent', 5, 2)->default(0);
             $table->decimal('extra_fee_percent', 5, 2)->default(0);
@@ -28,30 +28,30 @@ return new class extends Migration
             $table->string('status', 20)->default('active'); // active|invalid_key|unreachable
             $table->text('last_error_message')->nullable();
             $table->timestamps();
-            $table->unique(['tenant_id', 'gateway']);  // M8: un tenant = une config par passerelle
+            $table->unique(['tenant_id', 'gateway']);  // M8: one tenant = one config per gateway
             $table->index('tenant_id');
         });
 
-        // Idempotence + audit des webhooks (M6)
+        // Webhook idempotency + audit (M6)
         Schema::create('payment_webhook_events', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
             $table->uuid('payment_method_id');
             $table->string('provider_event_id', 191);
             $table->string('status', 30); // processed|invalid_signature|replay|duplicate|amount_rejected
-            $table->jsonb('payload');                      // payload SANITISE (N3)
+            $table->jsonb('payload');                      // SANITIZED payload (N3)
             $table->timestamp('processed_at')->nullable();
             $table->timestamps();
             $table->unique(['tenant_id', 'provider_event_id']); // M6
             $table->index(['tenant_id', 'payment_method_id']);
         });
 
-        // Fournisseurs SMM connectés par tenant
+        // SMM providers connected per tenant
         Schema::create('tenant_providers', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
             $table->uuid('directory_id');
-            $table->text('api_key');                       // cast 'encrypted'
+            $table->text('api_key');                       // 'encrypted' cast
             $table->decimal('balance', 15, 2)->nullable();
             $table->string('status', 20)->default('active');
             $table->text('last_error_message')->nullable();
@@ -59,7 +59,7 @@ return new class extends Migration
             $table->unique(['tenant_id', 'directory_id']);
         });
 
-        // Annuaire global des fournisseurs SMM
+        // Global SMM provider directory
         Schema::create('provider_directory', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('domain', 191)->unique();
