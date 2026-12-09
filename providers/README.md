@@ -10,9 +10,15 @@ Chaque fichier documente **uniquement** les clés que le tenant doit coller, où
 | `geniuspay.md` | GeniusPay |
 | `cryptomus.md` | Cryptomus |
 | `binancepay.md` | Binance Pay |
+| `coinbase-commerce.md` | Coinbase Commerce |
+| `nowpayments.md` | NowPayments |
+| `stripe.md` | Stripe |
 | `paypal.md` | PayPal |
+| `skrill.md` | Skrill |
+| `perfectmoney.md` | Perfect Money (semi-automatique vérifié par API) |
 | `flutterwave.md` | Flutterwave |
 | `paystack.md` | Paystack |
+| `mpesa-daraja.md` | M-Pesa Daraja (Kenya, STK Push) |
 | `mobile-money-rdc.md` | Mobile Money RDC (Orange, Airtel, M-PESA, Afrimoney) |
 | `generic.md` | Toute autre passerelle HMAC standard |
 
