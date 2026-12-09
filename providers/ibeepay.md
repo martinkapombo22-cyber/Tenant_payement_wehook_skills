@@ -1,22 +1,22 @@
 # iKeePay
 
-## Clés à coller (2)
-| Champ | Où le trouver |
+## Keys to paste (2)
+| Field | Where to find it |
 |---|---|
-| `merchant_id` | Espace marchand iKeePay → Paramètres / API → « Merchant ID » |
-| `api_key` | Espace marchand → API → « API Key » |
+| `merchant_id` | iKeePay merchant area → Settings / API → "Merchant ID" |
+| `api_key` | Merchant area → API → "API Key" |
 
 ## Webhook
-- URL générée automatiquement: `https://{tenant_domain}/api/payments/ibeepay/webhook`
-- À coller dans le portail iKeePay → Notifications / Webhooks, événement « paiement confirmé ».
+- Generated automatically: `https://{tenant_domain}/api/payments/ibeepay/webhook`
+- Paste it in the iKeePay portal → Notifications / Webhooks, "payment confirmed" event.
 
-## Vérification appliquée par le système
-1. Signature HMAC-SHA256 calculée sur le corps brut avec un secret dérivé de l'`api_key` (selon l'en-tête de signature documenté par iKeePay), comparée en temps constant (`hash_equals`).
-2. Anti-rejeu (< 5 min) sur l'horodatage de l'événement.
-3. Idempotence sur `provider_event_id` (référence de transaction iKeePay).
-4. Crédit en `DB::transaction`.
+## Verification applied by the system
+1. HMAC-SHA256 computed over the raw body with a secret derived from the `api_key` (per iKeePay's documented signature header), constant-time compare (`hash_equals`).
+2. Anti-replay (< 5 min) on the event timestamp.
+3. Idempotency on `provider_event_id` (the iKeePay transaction reference).
+4. Credit inside a `DB::transaction`.
 
-## Particularités
-- Badge « Ne nécessite pas de données personnelles » (no_kyc_required = true).
-- Passerelle locale RDC: devise par défaut CDF/USD selon la configuration du compte marchand.
-- Si iKeePay exige une vérification de domaine, utiliser le téléversement de fichier de vérification ou la balise meta fournis par la fiche.
+## Specifics
+- "No personal data required" badge (`no_kyc_required = true`).
+- Local DRC gateway: default currency CDF/USD depending on the merchant account.
+- If iKeePay requires domain verification, use the verification-file upload or meta tag provided by the sheet.

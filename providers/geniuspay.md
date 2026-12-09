@@ -1,20 +1,20 @@
 # GeniusPay
 
-## Clés à coller (2)
-| Champ | Où le trouver |
+## Keys to paste (2)
+| Field | Where to find it |
 |---|---|
-| `merchant_id` | Espace marchand GeniusPay → API / Paramètres → « Merchant ID » |
-| `api_key` | Espace marchand → API → « API Key » |
+| `merchant_id` | GeniusPay merchant area → API / Settings → "Merchant ID" |
+| `api_key` | Merchant area → API → "API Key" |
 
 ## Webhook
-- URL générée automatiquement: `https://{tenant_domain}/api/payments/geniuspay/webhook`
-- À enregistrer dans GeniusPay → Webhooks, événement de paiement complété.
+- Generated automatically: `https://{tenant_domain}/api/payments/geniuspay/webhook`
+- Register it in GeniusPay → Webhooks, completed payment event.
 
-## Vérification appliquée par le système
-1. HMAC sur le corps brut avec la clé partagée fournie dans l'espace marchand (si GeniusPay expose un secret de webhook séparé, il est demandé en 3e champ optionnel `webhook_secret`; sinon l'`api_key` est utilisée).
-2. Anti-rejeu (< 5 min) + idempotence sur la référence de transaction.
-3. Crédit en `DB::transaction`.
+## Verification applied by the system
+1. HMAC over the raw body with the shared key from the merchant area (if GeniusPay exposes a separate webhook secret, it is requested as an optional third field `webhook_secret`; otherwise the `api_key` is used).
+2. Anti-replay (< 5 min) + idempotency on the transaction reference.
+3. Credit inside a `DB::transaction`.
 
-## Particularités
-- Passerelle locale/agrégatrice (Afrique centrale); devises selon compte marchand.
-- Domaine de vérification: fichier ou meta tag si exigé par le portail.
+## Specifics
+- Local/aggregating gateway (Central Africa); currencies per merchant account.
+- Domain verification: file or meta tag if required by the portal.

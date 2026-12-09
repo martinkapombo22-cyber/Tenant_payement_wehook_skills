@@ -1,10 +1,10 @@
-# Providers — Guides de configuration no-code
+# Providers — No-code configuration guides
 
-Chaque fichier documente **uniquement** les clés que le tenant doit coller, où les trouver chez le fournisseur, comment configurer le webhook côté fournisseur, et le schéma de vérification de signature appliqué par le système.
+Each file documents **only** the keys the tenant must paste, where to find them at the provider, how to register the webhook on the provider side, and the signature verification scheme the system applies.
 
-| Fichier | Passerelle |
+| File | Gateway |
 |---|---|
-| `manual.md` | Paiement manuel (Mobile Money, virement, liens externes) |
+| `manual.md` | Manual payment (Mobile Money, bank transfer, external links) |
 | `cinetpay.md` | CinetPay |
 | `ibeepay.md` | iKeePay |
 | `geniuspay.md` | GeniusPay |
@@ -15,11 +15,11 @@ Chaque fichier documente **uniquement** les clés que le tenant doit coller, où
 | `stripe.md` | Stripe |
 | `paypal.md` | PayPal |
 | `skrill.md` | Skrill |
-| `perfectmoney.md` | Perfect Money (semi-automatique vérifié par API) |
+| `perfectmoney.md` | Perfect Money (semi-automatic, API-verified) |
 | `flutterwave.md` | Flutterwave |
 | `paystack.md` | Paystack |
 | `mpesa-daraja.md` | M-Pesa Daraja (Kenya, STK Push) |
-| `mobile-money-rdc.md` | Mobile Money RDC (Orange, Airtel, M-PESA, Afrimoney) |
-| `generic.md` | Toute autre passerelle HMAC standard |
+| `mobile-money-rdc.md` | Mobile Money DRC (Orange, Airtel, M-PESA, Afrimoney) |
+| `generic.md` | Any other standard HMAC gateway |
 
-Règle universelle: le système ne demande **jamais** au tenant plus de champs que ceux listés dans le guide. Tout le reste (URL webhook, vérification, crédit) est automatique.
+Universal rule: the system **never** asks the tenant for more fields than the guide lists. Everything else (webhook URL, verification, crediting) is automatic.

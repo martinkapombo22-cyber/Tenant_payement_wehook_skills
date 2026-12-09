@@ -1,22 +1,22 @@
 # CinetPay
 
-## Clés à coller (3)
-| Champ | Où le trouver |
+## Keys to paste (3)
+| Field | Where to find it |
 |---|---|
-| `site_id` | Espace marchand CinetPay → Mon compte / Intégration → « Site ID » (identifiant numérique de votre site marchand) |
-| `api_key` | Espace marchand → Intégration → « API Key » |
-| `secret_key` | Espace marchand → Intégration → « Secret Key » (clé de vérification des notifications) |
+| `site_id` | CinetPay merchant area → My account / Integration → "Site ID" (numeric merchant site identifier) |
+| `api_key` | Merchant area → Integration → "API Key" |
+| `secret_key` | Merchant area → Integration → "Secret Key" (notification verification key) |
 
 ## Webhook
-- URL à copier dans CinetPay (générée automatiquement): `https://{tenant_domain}/api/payments/cinetpay/webhook`
-- CinetPay appelle cette URL en POST (JSON) avec le token de paiement; le système interroge ensuite l'API CinetPay (`/v2/payment/check`) avec `api_key` + `site_id` pour confirmer le montant et le statut.
+- URL to copy into CinetPay (generated automatically): `https://{tenant_domain}/api/payments/cinetpay/webhook`
+- CinetPay POSTs (JSON) to this URL with the payment token; the system then queries the CinetPay API (`/v2/payment/check`) with `api_key` + `site_id` to confirm amount and status.
 
-## Vérification appliquée par le système
-1. Résolution tenant par domaine, puis méthode par slug `cinetpay`.
-2. Contrôle anti-rejeu (< 5 min) et idempotence sur l'identifiant `payment_token`.
-3. Confirmation serveur-à-serveur auprès de CinetPay (jamais confiance au payload seul): statut `accepted`, montant, devise comparés à la transaction locale.
-4. Crédit en `DB::transaction` avec bonus/frais.
+## Verification applied by the system
+1. Tenant resolution by domain, then method by `cinetpay` slug.
+2. Anti-replay (< 5 min) and idempotency on the `payment_token`.
+3. Server-to-server confirmation with CinetPay (never trust the payload alone): `accepted` status, amount and currency compared with the local transaction.
+4. Credit inside a `DB::transaction` with bonus/fee.
 
-## Particularités
-- Monnaies: XOF, XAF, CDF, USD, GNF... vérifier que la devise configurée correspond au compte marchand.
-- Sandbox disponible (UGX/TEST) via un compte de test; le mode est détecté automatiquement selon les clés.
+## Specifics
+- Currencies: XOF, XAF, CDF, USD, GNF... check that the configured currency matches the merchant account.
+- Sandbox available (UGX/TEST) via a test account; the mode is auto-detected from the keys.
