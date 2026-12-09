@@ -1,22 +1,22 @@
-# Stripe (international, cartes + wallets)
+# Stripe (international, cards + wallets)
 
-## Clés à coller (3)
-| Champ | Où le trouver |
+## Keys to paste (3)
+| Field | Where to find it |
 |---|---|
-| `publishable_key` | Dashboard Stripe → Developers → API keys → Publishable key (`pk_live_...` / `pk_test_...`) |
-| `secret_key` | même page → Secret key (`sk_live_...` / `sk_test_...`) |
-| `webhook_secret` | Developers → Webhooks → endpoint ajouté → « Signing secret » (`whsec_...`) |
+| `publishable_key` | Stripe Dashboard → Developers → API keys → Publishable key (`pk_live_...` / `pk_test_...`) |
+| `secret_key` | Same page → Secret key (`sk_live_...` / `sk_test_...`) |
+| `webhook_secret` | Developers → Webhooks → added endpoint → "Signing secret" (`whsec_...`) |
 
 ## Webhook
-- URL générée automatiquement: `https://{tenant_domain}/api/payments/stripe/webhook`
-- Dans Developers → Webhooks → Add endpoint, coller cette URL et souscrire à `checkout.session.completed` (et `charge.refunded` si remboursements).
+- Generated automatically: `https://{tenant_domain}/api/payments/stripe/webhook`
+- In Developers → Webhooks → Add endpoint, paste this URL and subscribe to `checkout.session.completed` (and `charge.refunded` for refunds).
 
-## Vérification appliquée par le système
-1. **Signature Stripe:** en-tête `Stripe-Signature: t={timestamp},v1={hmac}`. `signed = timestamp + '.' + raw_body`, `expected = HMAC-SHA256(signed, webhook_secret)`; comparaison en temps constant. Rejeter si le timestamp dépasse 5 minutes (tolérance standard Stripe).
-2. Idempotence sur `event.id` (Stripe rejoue ses événements).
-3. Crédit uniquement sur `checkout.session.completed` avec `payment_status = 'paid'`; montant = `amount_total` (unités mineures, aucune conversion), devise comparée à la méthode.
-4. Crédit en transaction DB avec verrou de ligne.
+## Verification applied by the system
+1. **Stripe signature:** header `Stripe-Signature: t={timestamp},v1={hmac}`. `signed = timestamp + '.' + raw_body`, `expected = HMAC-SHA256(signed, webhook_secret)`; constant-time compare. Reject if the timestamp is older than 5 minutes (standard Stripe tolerance).
+2. Idempotency on `event.id` (Stripe replays events).
+3. Credit only on `checkout.session.completed` with `payment_status = 'paid'`; amount = `amount_total` (minor units, no conversion), currency compared with the method.
+4. Credit inside a DB transaction with a row lock.
 
-## Particularités
-- Mode test détecté automatiquement (`_test_` dans les clés).
-- Toujours activer `min_total_spent` (règle 4) et `extra_fee_percent` couvrant les commissions + risques de litige cartes.
+## Specifics
+- Test mode auto-detected (`_test_` in the keys).
+- Always enable `min_total_spent` (rule 4) and an `extra_fee_percent` covering card commissions + chargeback risk.

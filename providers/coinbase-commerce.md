@@ -1,21 +1,21 @@
 # Coinbase Commerce (crypto, no-KYC)
 
-## Clés à coller (2)
-| Champ | Où le trouver |
+## Keys to paste (2)
+| Field | Where to find it |
 |---|---|
-| `api_key` | Coinbase Commerce → Settings → API keys → créer une clé « Merchant » |
-| `webhook_shared_secret` | Settings → Webhooks → ajouter l'URL → « Shared secret » (affiché une fois) |
+| `api_key` | Coinbase Commerce → Settings → API keys → create a "Merchant" key |
+| `webhook_shared_secret` | Settings → Webhooks → add the URL → "Shared secret" (shown once) |
 
 ## Webhook
-- URL générée automatiquement: `https://{tenant_domain}/api/payments/coinbase/webhook`
-- Souscrire à l'événement `charge:resolved` (et `charge:pending` si crédits partiels configurés).
+- Generated automatically: `https://{tenant_domain}/api/payments/coinbase/webhook`
+- Subscribe to `charge:resolved` (and `charge:pending` if partial credits are configured).
 
-## Vérification appliquée par le système
-1. **Signature Coinbase:** `X-CC-Webhook-Signature` = `HMAC-SHA256(raw body, webhook_shared_secret)` en hexadécimal; vérification en temps constant sur le corps brut.
-2. Idempotence sur `event.id` du webhook.
-3. Crédit sur `charge:resolved`: montant = `pricing.local.amount` (fiat convenu à la création de la charge), jamais la valeur crypto brute.
-4. Crédit en transaction DB avec verrou.
+## Verification applied by the system
+1. **Coinbase signature:** `X-CC-Webhook-Signature` = `HMAC-SHA256(raw body, webhook_shared_secret)` in hex; constant-time verification over the raw body.
+2. Idempotency on the webhook `event.id`.
+3. Credit on `charge:resolved`: amount = `pricing.local.amount` (fiat agreed at charge creation), never the raw crypto value.
+4. Credit inside a DB transaction with a row lock.
 
-## Particularités
-- Badge « Ne nécessite pas de données personnelles » (no_kyc_required = true).
-- `charge:pending` peut être utilisé pour un crédit partiel si la politique du tenant l'autorise; sinon, ignorer et attendre `resolved`.
+## Specifics
+- "No personal data required" badge (`no_kyc_required = true`).
+- `charge:pending` can fund a partial credit if the tenant's policy allows it; otherwise ignore and wait for `resolved`.
