@@ -2,6 +2,18 @@
 
 All notable changes to this skill are documented here. Format based on Keep a Changelog; versioning follows SemVer.
 
+## [1.3.0] - 2026-12-09
+
+### Added
+- Zero-downtime secret rotation (M10): every HMAC-style gateway accepts the active key plus an optional `<key>_previous` credential during rotation (e.g. `api_secret_previous`); once the gateway delivers only with the new key, remove the previous entry. Covered: Stripe, Cryptomus, Binance Pay, Coinbase Commerce, NowPayments, iKeePay, GeniusPay, Flutterwave, Paystack, generic HMAC, BTCPay, BitPay, CoinPayments, Skrill, M-Pesa Daraja. PayPal, CinetPay, Perfect Money and CoinGate verify server-side and are out of scope.
+- `webhooks/tests/run_tests.php`: rotation coverage (previous key accepted, active key accepted, unknown key rejected, Stripe rotation).
+- `examples/webhooks/tests/run_verifier_tests.php`: executable CI suite for all 19 Laravel verifier classes — no Composer or Laravel needed (Illuminate Request/Http facade and Carbon are replaced by test doubles). Verifies signatureValid valid/invalid per gateway, isSuccessful status rules, extractors, anti-replay windows, BTCPay/CoinGate fail-closed re-fetch, and the VerifierFactory map.
+- CI now runs the Laravel verifier suite after the standalone webhook suite.
+- `VERSION` file; README badges for the current version and the Mistral AI Registry publication.
+
+### Changed
+- `webhooks/common.php`: new `secret_candidates()` helper (active + `_previous` keys, empty values skipped so the fallback never weakens the check).
+
 ## [1.2.0] - 2026-12-09
 
 ### Added

@@ -5,6 +5,8 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Gateways](https://img.shields.io/badge/payment%20gateways-19%20automated-blue)
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
+![Version](https://img.shields.io/badge/version-1.3.0-9c6ade)
+![Registry](https://img.shields.io/badge/published%20on-Mistral%20AI%20Registry-FF7000)
 
 ### 🌐 Live showcase
 
@@ -35,6 +37,7 @@ Built for any developer shipping a **multi-tenant white-label SaaS**, in any lan
 - 🧩 **Real no-code**: gateway catalog with per-provider guides; the tenant pastes only the listed keys.
 - 🛡️ **Strict webhook security**: HMAC over the raw body, anti-replay < 5 min, idempotency `(tenant_id, provider_event_id)`, transactional crediting with row locks.
 - 👻 **Secrets never re-exposed**: encrypted storage (`encrypted:array`), masked display `si****ex`, zero-exposure key rotation.
+- 🔁 **Zero-downtime key rotation**: every key accepts an optional `<key>_previous` fallback credential during rotation (M10) — rotate without losing a single webhook.
 - 💼 **5 commercial rules per method**: description, bonus, extra fee, minimum lifetime spent, min/max limits.
 - ⚡ **Low AI token consumption**: see `TOKEN_EFFICIENCY.md` (lazy routing, per-task budget, anti-patterns).
 

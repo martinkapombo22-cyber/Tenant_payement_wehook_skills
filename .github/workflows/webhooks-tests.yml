@@ -28,3 +28,6 @@ jobs:
 
       - name: Run webhook test suite
         run: php webhooks/tests/run_tests.php
+
+      - name: Run Laravel verifier test suite
+        run: php examples/webhooks/tests/run_verifier_tests.php
