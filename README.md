@@ -91,6 +91,24 @@ Donnez `SKILL.md` seul en entrée : sa table de routage indique les fichiers à 
 4. **Tout webhook est hostile** jusqu'à preuve d'authenticité (HMAC + anti-rejeu + idempotence).
 5. **Crédit uniquement en transaction DB** avec verrouillage de ligne.
 
+## Langues / Languages
+
+- 🇬🇧 **English**: `en/README.md` + `en/providers-quick-reference.md`, plus the English core files (SKILL.md, ENFORCEMENT.md, TOKEN_EFFICIENCY.md, 01–08, examples).
+- 🇫🇷 **Français**: `README.md`, `providers/*.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`.
+
+Also published to the Mistral AI Registry (workspace-shared) so Vibe agents can use it natively.
+
 ## Licence
 
-Fourni tel quel pour vos projets SaaS. Conservez les règles d'or et `ENFORCEMENT.md` dans toute redistribution.
+Current: **MIT** (see `LICENSE`) — the most adoption-friendly choice: anyone can use, modify, embed and redistribute, including commercially.
+
+Alternatives if your organization prefers:
+
+| Option | When to choose | Effect on adoption |
+|---|---|---|
+| **MIT** (current) | Maximum adoption, simplest compliance | Highest |
+| **Apache-2.0** | You want an explicit patent grant and a NOTICE file | High |
+| **CC BY 4.0** | Docs-only distribution without code | Medium (not for code) |
+| **Dual licensing** (MIT + commercial) | You want free community use + paid commercial support | Requires legal setup |
+
+Whatever you pick, keep the golden rules (`SKILL.md`) and the strict contract (`ENFORCEMENT.md`) intact in every redistribution — this is the MIT license's additional condition here.
