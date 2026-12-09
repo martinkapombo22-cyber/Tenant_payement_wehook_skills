@@ -16,6 +16,10 @@ function gateway_http_post(string $url, array $opts = []): array
 {
     return array_shift($GLOBALS['HTTP_QUEUE']) ?? ['status' => 200, 'body' => '{}'];
 }
+function gateway_http_get(string $url, array $opts = []): array
+{
+    return array_shift($GLOBALS['HTTP_QUEUE']) ?? ['status' => 200, 'body' => '{}'];
+}
 
 require_once __DIR__ . '/../common.php';
 foreach (glob(__DIR__ . '/../*_webhook.php') ?: [] as $file) {
@@ -61,6 +65,10 @@ const SECRET   = [
     'paystack'          => ['secret_key' => 'pkSecret'],
     'mpesa_daraja'      => ['callback_token' => 'darajaToken'],
     'generic_hmac'      => ['secret' => 'genSecret', 'signature_scheme' => 'hmac_sha256_hex', 'signature_header' => 'X-Signature'],
+    'btcpay'            => ['webhook_secret' => 'btSecret', 'api_key' => 'btKey', 'server_url' => 'https://btcpay.test'],
+    'bitpay'            => ['api_token' => 'bpToken'],
+    'coingate'          => ['api_token' => 'cgToken'],
+    'coinpayments'      => ['client_id' => 'cp-client-1', 'client_secret' => 'cpSecret', 'webhook_url' => 'https://shop.test/api/payments/coinpayments/webhook'],
 ];
 
 $pdo->prepare('INSERT INTO tenants (id, domain) VALUES (?, ?)')->execute([TENANT_ID, HOST]);
@@ -250,6 +258,42 @@ $specs = [
         'replay'  => function () { $raw = (string) json_encode(['event_id' => 'gen-evt-1', 'order_id' => 'client-123', 'amount' => '25.00', 'currency' => 'USD', 'timestamp' => time() - 600]);
             return new WebhookRequest($raw, ['x-signature' => hash_hmac('sha256', $raw, 'genSecret')], HOST); },
     ],
+    'btcpay' => [
+        'valid'   => function () { queue_http((string) json_encode(['status' => 'Settled', 'amount' => '25.00', 'currency' => 'USD', 'metadata' => ['orderId' => 'client-123']]));
+            $raw = (string) json_encode(['deliveryId' => 'd1', 'type' => 'InvoiceSettled', 'timestamp' => time(), 'storeId' => 'st1', 'invoiceId' => 'btcpay-inv-1', 'metadata' => ['orderId' => 'client-123']]);
+            return new WebhookRequest($raw, ['btcpay-sig' => 'sha256=' . hash_hmac('sha256', $raw, 'btSecret')], HOST); },
+        'invalid' => function () { $raw = (string) json_encode(['deliveryId' => 'd1', 'type' => 'InvoiceSettled', 'timestamp' => time(), 'storeId' => 'st1', 'invoiceId' => 'btcpay-inv-1', 'metadata' => ['orderId' => 'client-123']]);
+            return new WebhookRequest($raw, ['btcpay-sig' => 'sha000=deadbeef'], HOST); },
+        'replay'  => function () { queue_http((string) json_encode(['status' => 'Settled', 'amount' => '25.00', 'currency' => 'USD', 'metadata' => ['orderId' => 'client-123']]));
+            $raw = (string) json_encode(['deliveryId' => 'd2', 'type' => 'InvoiceSettled', 'timestamp' => time() - 600, 'storeId' => 'st1', 'invoiceId' => 'btcpay-inv-2', 'metadata' => ['orderId' => 'client-123']]);
+            return new WebhookRequest($raw, ['btcpay-sig' => 'sha256=' . hash_hmac('sha256', $raw, 'btSecret')], HOST); },
+    ],
+    'bitpay' => [
+        'valid'   => function () { $raw = (string) json_encode(['id' => 'bitpay-inv-1', 'price' => '25.00', 'currency' => 'USD', 'status' => 'confirmed', 'orderID' => 'client-123', 'posData' => 'client-123']);
+            return new WebhookRequest($raw, ['x-signature' => base64_encode(hash_hmac('sha256', preg_replace('/\s+/', '', $raw), 'bpToken', true))], HOST); },
+        'invalid' => function () { $raw = (string) json_encode(['id' => 'bitpay-inv-1', 'price' => '25.00', 'currency' => 'USD', 'status' => 'confirmed', 'orderID' => 'client-123', 'posData' => 'client-123']);
+            return new WebhookRequest($raw, ['x-signature' => 'bm9wZQ=='], HOST); },
+    ],
+    'coingate' => [
+        'valid'   => function () { queue_http((string) json_encode(['id' => 'cg-1', 'status' => 'paid', 'price_amount' => '25.00', 'price_currency' => 'USD', 'order_id' => 'client-123']));
+            $f = ['id' => 'cg-1', 'token' => 'cg-tok', 'status' => 'paid'];
+            return new WebhookRequest(http_build_query($f), ['content-type' => 'application/x-www-form-urlencoded'], HOST, $f); },
+        'invalid' => function () { queue_http((string) json_encode(['id' => 'cg-1', 'status' => 'canceled']));
+            $f = ['id' => 'cg-1', 'token' => 'cg-tok', 'status' => 'canceled'];
+            return new WebhookRequest(http_build_query($f), ['content-type' => 'application/x-www-form-urlencoded'], HOST, $f); },
+    ],
+    'coinpayments' => [
+        'valid'   => function () { $raw = (string) json_encode(['type' => 'InvoiceCompleted', 'invoiceId' => 'cp-inv-1', 'customId' => 'client-123', 'amount' => '25.00', 'currency' => 'USD']);
+            $ts = gmdate('Y-m-d\TH:i:s');
+            $sig = base64_encode(hash_hmac('sha256', "\u{FEFF}" . 'POST' . 'https://shop.test/api/payments/coinpayments/webhook' . 'cp-client-1' . $ts . $raw, 'cpSecret', true));
+            return new WebhookRequest($raw, ['x-coinpayments-client' => 'cp-client-1', 'x-coinpayments-timestamp' => $ts, 'x-coinpayments-signature' => $sig], HOST); },
+        'invalid' => function () { $raw = (string) json_encode(['type' => 'InvoiceCompleted', 'invoiceId' => 'cp-inv-1', 'customId' => 'client-123', 'amount' => '25.00', 'currency' => 'USD']);
+            return new WebhookRequest($raw, ['x-coinpayments-client' => 'cp-client-1', 'x-coinpayments-timestamp' => gmdate('Y-m-d\TH:i:s'), 'x-coinpayments-signature' => 'bad=='], HOST); },
+        'replay'  => function () { $raw = (string) json_encode(['type' => 'InvoiceCompleted', 'invoiceId' => 'cp-inv-2', 'customId' => 'client-123', 'amount' => '25.00', 'currency' => 'USD']);
+            $ts = gmdate('Y-m-d\TH:i:s', time() - 600);
+            $sig = base64_encode(hash_hmac('sha256', "\u{FEFF}" . 'POST' . 'https://shop.test/api/payments/coinpayments/webhook' . 'cp-client-1' . $ts . $raw, 'cpSecret', true));
+            return new WebhookRequest($raw, ['x-coinpayments-client' => 'cp-client-1', 'x-coinpayments-timestamp' => $ts, 'x-coinpayments-signature' => $sig], HOST); },
+    ],
 ];
 
 $handlers = [
@@ -259,6 +303,8 @@ $handlers = [
     'geniuspay' => 'handle_geniuspay', 'skrill' => 'handle_skrill', 'perfectmoney' => 'handle_perfectmoney',
     'flutterwave' => 'handle_flutterwave', 'paystack' => 'handle_paystack',
     'mpesa_daraja' => 'handle_mpesa_daraja', 'generic_hmac' => 'handle_generic_hmac',
+    'btcpay' => 'handle_btcpay', 'bitpay' => 'handle_bitpay',
+    'coingate' => 'handle_coingate', 'coinpayments' => 'handle_coinpayments',
 ];
 
 foreach ($specs as $gw => $spec) {

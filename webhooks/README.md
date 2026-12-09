@@ -23,6 +23,10 @@ endpoint: tenant resolution by domain (M1), gateway-exact signature verification
 | `paystack_webhook.php` | Paystack | HMAC-SHA512 hex (`x-paystack-signature`) |
 | `mpesa_daraja_webhook.php` | M-Pesa Daraja | STK Push: ResultCode == 0 + optional Basic token |
 | `generic_hmac_webhook.php` | any documented HMAC gateway | configurable scheme (N10: unknown = reject) |
+| `btcpay_webhook.php` | BTCPay Server | `BTCPay-Sig: sha256=HMAC-SHA256` + Greenfield invoice re-fetch (N4) |
+| `bitpay_webhook.php` | BitPay | `x-signature` = base64 HMAC-SHA256 (whitespace-stripped body) |
+| `coingate_webhook.php` | CoinGate | server-side order re-fetch `GET /v2/orders/{id}` (N4) |
+| `coinpayments_webhook.php` | CoinPayments | canonical HMAC-SHA256 (BOM + POST + URL + client + ts + body) |
 
 Manual methods (Orange Money, Airtel Money, M-PESA DRC, Afrimoney, bank transfer) have **no webhook**:
 they follow the admin validation flow (see `providers/manual.md`).

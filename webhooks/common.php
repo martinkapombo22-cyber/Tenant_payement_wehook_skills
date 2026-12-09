@@ -67,6 +67,27 @@ if (!function_exists('gateway_http_post')) {
     }
 }
 
+if (!function_exists('gateway_http_get')) {
+    /** Server-to-server GET for gateways verified by re-fetch (N4: BTCPay Greenfield, CoinGate).
+     *  Returns ['status' => int, 'body' => string]. Tests override this before including common.php. */
+    function gateway_http_get(string $url, array $opts = []): array {
+        $headers = $opts['headers'] ?? [];
+        if (!empty($opts['token'])) {
+            $headers[] = 'Authorization: Token ' . (string) $opts['token'];
+        }
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_HTTPHEADER     => $headers,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 10,
+        ]);
+        $body   = (string) curl_exec($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        return ['status' => $status, 'body' => $body];
+    }
+}
+
 /** Immutable webhook request wrapper: raw body + lowercased headers + form fields. */
 final class WebhookRequest
 {
@@ -194,7 +215,7 @@ function bootstrap(PDO $db, WebhookRequest $req, string $gateway): array
 /** N3: strip anything that could carry a signature/secret before storage. */
 function sanitize_payload(array $payload): array
 {
-    foreach (['sign', 'signature', 'hash', 'secret', 'md5sig', 'x_signature'] as $k) {
+    foreach (['sign', 'signature', 'hash', 'secret', 'md5sig', 'x_signature', 'token'] as $k) {
         unset($payload[$k]);
     }
     return $payload;

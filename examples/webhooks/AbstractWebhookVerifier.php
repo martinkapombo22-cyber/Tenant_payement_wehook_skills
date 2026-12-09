@@ -13,6 +13,17 @@ abstract class AbstractWebhookVerifier
     abstract public function extractEventTime(Request $request): ?\Carbon\Carbon;
     abstract public function extractDeposit(Request $request): array; // [client_ref, amount_minor, currency]
 
+    /** @var array<string, mixed> Tenant credentials (decrypted), injected via using().
+     *  Needed by verifiers whose deposit data must be re-fetched server-side (BTCPay, CoinGate). */
+    protected array $credentials = [];
+
+    /** Inject the tenant's decrypted credentials. Call after VerifierFactory::for(): ->using($credentials). */
+    public function using(array $credentials): static
+    {
+        $this->credentials = $credentials;
+        return $this;
+    }
+
     public const MAX_AGE_SECONDS = 300; // M5: anti-replay < 5 minutes
 
     /**

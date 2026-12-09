@@ -2,6 +2,23 @@
 
 All notable changes to this skill are documented here. Format based on Keep a Changelog; versioning follows SemVer.
 
+## [1.2.0] - 2026-12-09
+
+### Added
+- 4 crypto gateways with officially documented webhook verification (no invented schemes):
+  - BTCPay Server: `BTCPay-Sig: sha256=HMAC-SHA256(webhook_secret, rawBody)` + Greenfield invoice re-fetch (N4) — docs.btcpayserver.org
+  - BitPay: `x-signature` = base64 HMAC-SHA256 over the whitespace-stripped body — developer.bitpay.com
+  - CoinGate: server-side order re-fetch `GET /v2/orders/{id}`, only status `paid` credits (N4) — developer.coingate.com
+  - CoinPayments: canonical HMAC-SHA256 (BOM + POST + registered URL + client + timestamp + raw body), 5-minute window — docs.coinpayments.net
+- Standalone endpoints `webhooks/{btcpay,bitpay,coingate,coinpayments}_webhook.php`, Laravel verifier classes, provider guides, catalog rows, and full test coverage (19 gateways tested end-to-end).
+- `gateway_http_get()` in the shared pipeline for server-side re-fetches (N4).
+- `AbstractWebhookVerifier::using()` credential injection for verifiers that re-fetch deposit data server-side; they fail closed without credentials.
+- `token` added to the sanitized payload fields (never stored in webhook event audits).
+- README: commercial use & redistribution section + trademark notice.
+
+### Changed
+- LICENSE: additional usage condition translated to English (keep SKILL.md and ENFORCEMENT.md intact).
+
 ## [1.1.0] - 2026-12-09
 
 ### Added

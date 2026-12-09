@@ -24,6 +24,10 @@ class VerifierFactory
         'paystack'      => PaystackVerifier::class,
         'mpesa_daraja'  => MpesaDarajaVerifier::class,
         'generic_hmac'  => GenericHmacVerifier::class,
+        'btcpay'        => BtcpayVerifier::class,
+        'bitpay'        => BitpayVerifier::class,
+        'coingate'      => CoinGateVerifier::class,
+        'coinpayments'  => CoinpaymentsVerifier::class,
         // 'manual' intentionally excluded: manual deposits require admin-side validation flow.
     ];
 

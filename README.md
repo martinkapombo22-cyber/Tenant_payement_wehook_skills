@@ -42,7 +42,7 @@ Built for any developer shipping a **multi-tenant white-label SaaS**, in any lan
 
 ## Covered gateways (`providers/`)
 
-Manual (Mobile Money/bank transfer/external links) · CinetPay · iKeePay · GeniusPay · Cryptomus · Binance Pay · Coinbase Commerce · NowPayments · Stripe · PayPal · Skrill · Perfect Money · Flutterwave · Paystack · M-Pesa Daraja (Kenya) · Mobile Money DRC (Orange, Airtel, M-PESA, Afrimoney) · Generic HMAC (any other documented gateway).
+Manual (Mobile Money/bank transfer/external links) · CinetPay · iKeePay · GeniusPay · Cryptomus · Binance Pay · Coinbase Commerce · NowPayments · BTCPay Server · BitPay · CoinGate · CoinPayments · Stripe · PayPal · Skrill · Perfect Money · Flutterwave · Paystack · M-Pesa Daraja (Kenya) · Mobile Money DRC (Orange, Airtel, M-PESA, Afrimoney) · Generic HMAC (any other documented gateway).
 
 Each guide lists: the **exact keys the tenant pastes**, **where to find them** at the provider, the **webhook URL** to register, and the **verification scheme** the system applies.
 
@@ -108,3 +108,24 @@ Alternatives if your organization prefers:
 | **Dual licensing** (MIT + commercial) | Free community use + paid commercial support | Requires legal setup |
 
 Whatever you pick, keep the golden rules (`SKILL.md`) and the strict contract (`ENFORCEMENT.md`) intact in every redistribution — this is the MIT license's additional condition here.
+
+## Commercial use & redistribution
+
+This skill is dual-usable: the MIT license grants commercial use, resale, and sublicensing
+(e.g. on skill marketplaces such as agenci.io). When redistributing or reselling:
+
+- Keep the LICENSE file and its copyright notice intact in every copy.
+- Keep `SKILL.md` (golden rules) and `ENFORCEMENT.md` (strict MUST/NEVER contract) unmodified.
+- You remain responsible for operating a real payment integration: test with
+  micro-transactions before going live, and never credit a balance without a verified webhook.
+- No warranty is provided: payment gateway names, schemes and APIs evolve — always re-check
+  the linked official documentation in each `providers/*.md` guide before production use.
+
+## Trademark notice
+
+"PayPal", "Stripe", "Binance Pay", "Coinbase Commerce", "BTCPay", "BitPay", "CoinGate",
+"CoinPayments", "Cryptomus", "NowPayments", "CinetPay", "Flutterwave", "Paystack",
+"Skrill", "Perfect Money", "M-Pesa" and all other provider names are trademarks of their
+respective owners. This skill is not affiliated with, endorsed by, or sponsored by any of
+them. It documents only their publicly available webhook verification schemes, with source
+links in each `providers/*.md` guide.

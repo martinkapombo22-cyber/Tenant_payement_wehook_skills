@@ -24,6 +24,10 @@ Each tenant activates payment methods without writing code. The flow is always:
 | Binance Pay | auto | `api_key`, `api_secret` | No KYC |
 | Coinbase Commerce | auto | `api_key`, `webhook_shared_secret` | No KYC |
 | NowPayments | auto | `api_key`, `ipn_secret` | No KYC |
+| BTCPay Server | auto | `server_url`, `api_key`, `webhook_secret` | No KYC |
+| BitPay | auto | `api_token` | Standard |
+| CoinGate | auto | `api_token` (+ optional `callback_token`) | Standard |
+| CoinPayments | auto | `client_id`, `client_secret`, registered `webhook_url` | No KYC |
 | Stripe | auto | `publishable_key`, `secret_key`, `webhook_secret` | Standard |
 | PayPal | auto | `client_id`, `client_secret`, `webhook_id` (live/sandbox mode) | Standard |
 | Skrill | auto | `merchant_email`, `secret_word` | Standard |
