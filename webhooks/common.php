@@ -170,11 +170,18 @@ function record_event(PDO $db, array $tenant, array $method, string $eventId, st
             'INSERT INTO payment_webhook_events (id, tenant_id, payment_method_id, provider_event_id, status, payload, processed_at)
              VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
+        // M6: the unique (tenant_id, provider_event_id) slot belongs to 'processed' rows ONLY.
+        // Failure audits get a distinct id so a later legitimate delivery of the same
+        // event can still be credited instead of being swallowed as a duplicate.
+        $eid = $eventId !== '' ? $eventId : bin2hex(random_bytes(8));
+        if ($status !== 'processed') {
+            $eid .= '#' . $status . '-' . bin2hex(random_bytes(4));
+        }
         $st->execute([
             bin2hex(random_bytes(16)),
             (string) $tenant['id'],
             (string) $method['id'],
-            $eventId !== '' ? $eventId : bin2hex(random_bytes(8)),
+            $eid,
             $status,
             (string) json_encode(sanitize_payload($payload)),
             gmdate('Y-m-d H:i:s'),
