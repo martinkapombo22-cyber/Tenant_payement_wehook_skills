@@ -1,0 +1,50 @@
+<?php
+// webhooks/perfectmoney_webhook.php — Perfect Money status webhook endpoint (standalone PHP).
+// Contract: N10 (no trusted local signature: batch verified server-side), M6, M8.
+
+declare(strict_types=1);
+require_once __DIR__ . '/common.php';
+
+function handle_perfectmoney(WebhookRequest $req, PDO $db, array $tenant, array $method): int
+{
+    $c     = $method['credentials'];
+    $f     = $req->post; // Perfect Money posts form-encoded
+    $batch = (string) ($f['PAYMENT_BATCH_NUM'] ?? '');
+    if ($batch === '' || empty($c['account_id']) || empty($c['passphrase'])) {
+        record_event($db, $tenant, $method, $batch, 'invalid_signature', $f);
+        return 204;
+    }
+
+    // N10: confirm the batch against the account history API
+    $d = function (string $fmt): string { return gmdate($fmt); };
+    $hist = gateway_http_post('https://perfectmoney.is/acct/history.asp', [
+        'form' => [
+            'AccountID'  => (string) $c['account_id'],
+            'PassPhrase' => (string) $c['passphrase'],
+            'startmonth' => $d('m'), 'startday' => $d('d'), 'startyear' => $d('Y'),
+            'endmonth'   => $d('m'), 'endday'   => $d('d'), 'endyear'   => $d('Y'),
+        ],
+    ]);
+    if (!str_contains($hist['body'], '<batch>' . $batch . '</batch>')) {
+        record_event($db, $tenant, $method, $batch, 'invalid_signature', $f);
+        return 204;
+    }
+
+    $ts          = isset($f['TIMESTAMPGMT']) ? (int) $f['TIMESTAMPGMT'] : null;
+    $eventId     = $batch;
+    $clientRef   = (string) ($f['PAYMENT_ID'] ?? '');
+    $amountMinor = (int) round(((float) ($f['PAYMENT_AMOUNT'] ?? 0)) * 100);
+    $currency    = (string) ($f['PAYMENT_UNITS'] ?? 'USD');
+
+    process_deposit($db, $tenant, $method, $eventId, $ts, $clientRef, $amountMinor, $currency, $f);
+    return 204;
+}
+
+if (!defined('WEBHOOK_TESTING')) {
+    $req = WebhookRequest::capture();
+    [$tenant, $method] = bootstrap(db(), $req, 'perfectmoney');
+    if ($tenant === null || $method === null) {
+        respond(204); // M8: silent, no tenant/method info leak
+    }
+    respond(handle_perfectmoney($req, db(), $tenant, $method));
+}

@@ -1,0 +1,56 @@
+<?php
+// webhooks/binancepay_webhook.php — Binance Pay webhook endpoint (standalone PHP).
+// Contract: M4 (uppercase HMAC-SHA512 over "{ts}\n{rawBody}"), M5, M6, M8.
+
+declare(strict_types=1);
+require_once __DIR__ . '/common.php';
+
+function handle_binancepay(WebhookRequest $req, PDO $db, array $tenant, array $method): int
+{
+    $secret = (string) ($method['credentials']['api_secret'] ?? '');
+    $ts     = $req->header('Binancepay-Timestamp');
+    $sig    = $req->header('Binancepay-Signature');
+    if ($secret === '' || $ts === '' || $sig === '') {
+        record_event($db, $tenant, $method, '', 'invalid_signature');
+        return 204;
+    }
+    if (abs(time() - intdiv((int) $ts, 1000)) > WEBHOOK_MAX_AGE_SECONDS) { // M5 (ts in ms)
+        record_event($db, $tenant, $method, '', 'replay');
+        return 204;
+    }
+    $expected = strtoupper(hash_hmac('sha512', $ts . "\n" . $req->rawBody, $secret)); // M4
+    if (!hash_equals($expected, $sig)) {
+        record_event($db, $tenant, $method, '', 'invalid_signature');
+        return 204;
+    }
+
+    $p = $req->json();
+    if (($p['bizType'] ?? '') !== 'PAY') {
+        return 204;
+    }
+    $inner = $p['data'] ?? [];
+    if (is_string($inner)) {
+        $decoded = json_decode($inner, true);
+        $inner = is_array($decoded) ? $decoded : [];
+    }
+    if (($inner['bizStatus'] ?? '') !== 'PAY_SUCCESS') {
+        return 204;
+    }
+
+    $eventId     = (string) ($p['id'] ?? '');
+    $clientRef   = (string) ($inner['merchantTradeNo'] ?? $inner['bizId'] ?? '');
+    $amountMinor = (int) round(((float) ($inner['payAmount'] ?? 0)) * 100);
+    $currency    = (string) ($inner['currency'] ?? 'USDT');
+
+    process_deposit($db, $tenant, $method, $eventId, intdiv((int) $ts, 1000), $clientRef, $amountMinor, $currency, $p);
+    return 204;
+}
+
+if (!defined('WEBHOOK_TESTING')) {
+    $req = WebhookRequest::capture();
+    [$tenant, $method] = bootstrap(db(), $req, 'binancepay');
+    if ($tenant === null || $method === null) {
+        respond(204); // M8: silent, no tenant/method info leak
+    }
+    respond(handle_binancepay($req, db(), $tenant, $method));
+}
