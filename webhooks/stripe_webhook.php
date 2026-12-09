@@ -7,7 +7,7 @@ require_once __DIR__ . '/common.php';
 
 function handle_stripe(WebhookRequest $req, PDO $db, array $tenant, array $method): int
 {
-    $secret = (string) ($method['credentials']['webhook_secret'] ?? '');
+    $secrets = secret_candidates($method['credentials'], 'webhook_secret'); // M10
 
     [$ts, $sig] = [null, ''];
     foreach (explode(',', $req->header('Stripe-Signature')) as $part) {
@@ -17,7 +17,7 @@ function handle_stripe(WebhookRequest $req, PDO $db, array $tenant, array $metho
             if ($kv[0] === 'v1') { $sig = $kv[1]; }
         }
     }
-    if ($ts === null || $sig === '' || $secret === '') {
+    if ($ts === null || $sig === '' || $secrets === []) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }
@@ -25,8 +25,14 @@ function handle_stripe(WebhookRequest $req, PDO $db, array $tenant, array $metho
         record_event($db, $tenant, $method, '', 'replay');
         return 204;
     }
-    $expected = hash_hmac('sha256', $ts . '.' . $req->rawBody, $secret); // M4
-    if (!hash_equals($expected, $sig)) {
+    $valid = false; // M10: accept the active key or the '_previous' key mid-rotation
+    foreach ($secrets as $secret) {
+        if (hash_equals(hash_hmac('sha256', $ts . '.' . $req->rawBody, $secret), $sig)) { // M4
+            $valid = true;
+            break;
+        }
+    }
+    if (!$valid) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }

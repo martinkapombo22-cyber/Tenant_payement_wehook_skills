@@ -7,13 +7,19 @@ require_once __DIR__ . '/common.php';
 
 function handle_flutterwave(WebhookRequest $req, PDO $db, array $tenant, array $method): int
 {
-    $secretHash = (string) ($method['credentials']['secret_hash'] ?? '');
-    if ($secretHash === '') {
+    $secretHashes = secret_candidates($method['credentials'], 'secret_hash'); // M10
+    if ($secretHashes === []) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }
-    $expected = hash('sha256', $secretHash); // M4
-    if (!hash_equals($expected, $req->header('Verif-Hash'))) {
+    $valid = false; // M10: accept the active hash or the '_previous' hash mid-rotation
+    foreach ($secretHashes as $secretHash) {
+        if (hash_equals(hash('sha256', $secretHash), $req->header('Verif-Hash'))) { // M4
+            $valid = true;
+            break;
+        }
+    }
+    if (!$valid) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }

@@ -7,10 +7,10 @@ require_once __DIR__ . '/common.php';
 
 function handle_binancepay(WebhookRequest $req, PDO $db, array $tenant, array $method): int
 {
-    $secret = (string) ($method['credentials']['api_secret'] ?? '');
+    $secrets = secret_candidates($method['credentials'], 'api_secret'); // M10
     $ts     = $req->header('Binancepay-Timestamp');
     $sig    = $req->header('Binancepay-Signature');
-    if ($secret === '' || $ts === '' || $sig === '') {
+    if ($secrets === [] || $ts === '' || $sig === '') {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }
@@ -18,8 +18,14 @@ function handle_binancepay(WebhookRequest $req, PDO $db, array $tenant, array $m
         record_event($db, $tenant, $method, '', 'replay');
         return 204;
     }
-    $expected = strtoupper(hash_hmac('sha512', $ts . "\n" . $req->rawBody, $secret)); // M4
-    if (!hash_equals($expected, $sig)) {
+    $valid = false; // M10: accept the active key or the '_previous' key mid-rotation
+    foreach ($secrets as $secret) {
+        if (hash_equals(strtoupper(hash_hmac('sha512', $ts . "\n" . $req->rawBody, $secret)), $sig)) { // M4
+            $valid = true;
+            break;
+        }
+    }
+    if (!$valid) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }

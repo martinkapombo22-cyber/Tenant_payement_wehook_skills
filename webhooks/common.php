@@ -221,6 +221,33 @@ function sanitize_payload(array $payload): array
     return $payload;
 }
 
+
+/**
+ * M10: zero-downtime secret rotation. Returns the active secrets plus any
+ * '<key>_previous' fallback kept during a rotation, in verification order.
+ * Tenants rotate by pasting the new key into the active field and moving the
+ * old one to '<key>_previous' (e.g. 'api_secret_previous'); once gateways
+ * deliver only with the new key, the previous entry is removed.
+ * Empty values are skipped so the fallback never weakens the check.
+ *
+ * @return list<string>
+ */
+function secret_candidates(array $credentials, string ...$keys): array
+{
+    $out = [];
+    foreach ($keys as $key) {
+        $active = (string) ($credentials[$key] ?? '');
+        if ($active !== '') {
+            $out[] = $active;
+        }
+        $previous = (string) ($credentials[$key . '_previous'] ?? '');
+        if ($previous !== '') {
+            $out[] = $previous;
+        }
+    }
+    return $out;
+}
+
 function record_event(PDO $db, array $tenant, array $method, string $eventId, string $status, array $payload = []): void
 {
     try {

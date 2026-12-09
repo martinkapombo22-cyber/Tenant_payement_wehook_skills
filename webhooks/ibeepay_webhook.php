@@ -7,13 +7,19 @@ require_once __DIR__ . '/common.php';
 
 function handle_ibeepay(WebhookRequest $req, PDO $db, array $tenant, array $method): int
 {
-    $secret = (string) ($method['credentials']['api_secret'] ?? '');
-    if ($secret === '') {
+    $secrets = secret_candidates($method['credentials'], 'api_secret'); // M10
+    if ($secrets === []) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }
-    $expected = hash_hmac('sha256', $req->rawBody, $secret); // M4
-    if (!hash_equals($expected, $req->header('X-Signature'))) {
+    $valid = false; // M10: accept the active key or the '_previous' key mid-rotation
+    foreach ($secrets as $secret) {
+        if (hash_equals(hash_hmac('sha256', $req->rawBody, $secret), $req->header('X-Signature'))) { // M4
+            $valid = true;
+            break;
+        }
+    }
+    if (!$valid) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }

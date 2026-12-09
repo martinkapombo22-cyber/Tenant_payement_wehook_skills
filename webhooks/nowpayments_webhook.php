@@ -7,14 +7,21 @@ require_once __DIR__ . '/common.php';
 
 function handle_nowpayments(WebhookRequest $req, PDO $db, array $tenant, array $method): int
 {
-    $secret = (string) ($method['credentials']['ipn_secret'] ?? '');
-    if ($secret === '') {
+    $secrets = secret_candidates($method['credentials'], 'ipn_secret'); // M10
+    if ($secrets === []) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }
     $p = $req->json();
-    $expected = hash_hmac('sha512', sorted_json_string($p), $secret); // M4 (sorted JSON)
-    if (!hash_equals($expected, $req->header('X-Nowpayments-Sig'))) {
+    $sorted = sorted_json_string($p);
+    $valid = false; // M10: accept the active key or the '_previous' key mid-rotation
+    foreach ($secrets as $secret) {
+        if (hash_equals(hash_hmac('sha512', $sorted, $secret), $req->header('X-Nowpayments-Sig'))) { // M4 (sorted JSON)
+            $valid = true;
+            break;
+        }
+    }
+    if (!$valid) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }
