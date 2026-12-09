@@ -1,5 +1,19 @@
 # Tenant Payment Webhook Isolation — Universal AI Skill
 
+![CI](https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/actions/workflows/webhooks-tests.yml/badge.svg)
+![Lint](https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/actions/workflows/skill-lint.yml/badge.svg)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Gateways](https://img.shields.io/badge/payment%20gateways-19%20automated-blue)
+![PHP](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
+
+### What buyers get in one purchase
+
+- **19 automated payment gateways** ready to plug in (cards, PayPal, 8 crypto gateways, African mobile money), each with its officially documented verification scheme and full test coverage.
+- **Production-grade security by default**: hardened isolation, HMAC over raw body, anti-replay, idempotency, transactional crediting, silent failure handling — verified by CI on every push.
+- **No-code for your end customers**: tenants paste keys, everything else is generated.
+- **Language-agnostic**: Laravel/PHP reference plus Python and Node ports.
+- **Zero lock-in**: MIT license, resale and sublicensing allowed, documented source links per gateway.
+
 > **Multi-tenant no-code payment orchestrator with hardened tenant isolation** for white-label SaaS (SMM panels, merchant accounts, marketplaces).
 > Laravel / PHP 8.2 / PostgreSQL (+ Python/FastAPI and Node/Express ports). Works with **Vibe, Claude Code, Codex, Cursor, Windsurf** and any agent supporting the `SKILL.md` format.
 > **Token-efficient**: lazy loading, ~1 KB for a direct answer, one file per task.
