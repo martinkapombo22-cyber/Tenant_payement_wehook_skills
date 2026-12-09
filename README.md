@@ -128,6 +128,10 @@ Alternatives if your organization prefers:
 
 Whatever you pick, keep the golden rules (`SKILL.md`) and the strict contract (`ENFORCEMENT.md`) intact in every redistribution — this is the MIT license's additional condition here.
 
+## Support
+
+Questions, issues and licensing inquiries: **martinkapombo22@gmail.com** or open an issue on GitHub. Every buyer gets all future versions free.
+
 ## Commercial use & redistribution
 
 This skill is dual-usable: the MIT license grants commercial use, resale, and sublicensing
