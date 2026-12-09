@@ -10,9 +10,13 @@ class CoinbaseCommerceVerifier extends AbstractWebhookVerifier
     // M4: X-CC-Webhook-Signature = HMAC-SHA256(rawBody, shared secret) hex
     public function signatureValid(Request $r, array $c): bool
     {
-        $expected = hash_hmac('sha256', $r->getContent(), $c['webhook_shared_secret']);
+        $secret = $c['shared_secret'] ?? $c['webhook_shared_secret'] ?? '';
+        if ($secret === '') return false;
+        $expected = hash_hmac('sha256', $r->getContent(), $secret);
         return hash_equals($expected, (string) $r->header('X-CC-Webhook-Signature'));
     }
+
+    public function isSuccessful(Request $r): bool { return $r->json('event.type') === 'charge:confirmed'; }
 
     public function extractEventId(Request $r): string { return (string) $r->json('event.id'); }
 

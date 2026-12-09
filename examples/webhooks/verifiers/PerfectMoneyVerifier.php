@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\Http;
 class PerfectMoneyVerifier extends AbstractWebhookVerifier
 {
     // N10: Perfect Money status callbacks carry a V2_HASH but it is MD5-based and weak;
-    // this verifier intentionally returns false locally and requires verifyBatch().
+    // there is NO trusted local check. The batch is confirmed server-side instead.
     public function signatureValid(Request $r, array $c): bool
     {
-        return false;
+        return $this->verifyBatch($r, $c);
     }
 
     // N10: mandatory server-side batch confirmation against acct/history.asp.

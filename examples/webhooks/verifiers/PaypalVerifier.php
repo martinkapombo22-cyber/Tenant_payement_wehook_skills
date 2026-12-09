@@ -8,13 +8,10 @@ use Illuminate\Support\Facades\Http;
 
 class PaypalVerifier extends AbstractWebhookVerifier
 {
-    private string $mode = 'live';
-
     // N4: PayPal has no local HMAC; the official API verifies the signature.
     public function signatureValid(Request $request, array $c): bool
     {
-        $this->mode = $c['mode'] ?? 'live';
-        $base = $this->mode === 'sandbox'
+        $base = (($c['mode'] ?? 'live') === 'sandbox')
             ? 'https://api-m.sandbox.paypal.com'
             : 'https://api-m.paypal.com';
 
@@ -33,7 +30,13 @@ class PaypalVerifier extends AbstractWebhookVerifier
             'webhook_id'        => $c['webhook_id'],
         ])->json();
 
-        return ($resp['verification_status'] ?? '') === 'SUCCESS';
+        // PayPal answers verification_status: VERIFIED (it does NOT return 'SUCCESS')
+        return (($resp['verification_status'] ?? '') === 'VERIFIED');
+    }
+
+    public function isSuccessful(Request $r): bool
+    {
+        return $r->json('event_type') === 'PAYMENT.CAPTURE.COMPLETED';
     }
 
     public function extractEventId(Request $r): string { return (string) ($r->json('id') ?: $r->json('resource.id')); }

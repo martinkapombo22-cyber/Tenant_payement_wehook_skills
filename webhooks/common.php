@@ -117,7 +117,8 @@ function deep_ksort(array $data): array
 /** Canonical sorted-JSON string (documented exception: NowPayments signs sorted JSON). */
 function sorted_json_string(array $data): string
 {
-    return (string) json_encode(deep_ksort($data));
+    // Matches JSON.stringify: no escaped slashes, no escaped unicode (NowPayments scheme)
+    return (string) json_encode(deep_ksort($data), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 }
 
 function resolve_tenant(PDO $db, string $host): ?array

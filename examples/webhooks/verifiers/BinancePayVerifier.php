@@ -7,33 +7,50 @@ use Illuminate\Http\Request;
 
 class BinancePayVerifier extends AbstractWebhookVerifier
 {
-    // M4: HMAC-SHA512(rawBody, apiSecret) UPPERCASE hex + BinancePay-Timestamp (M5)
+    // M4: signature = UPPERCASE HMAC-SHA512("{timestamp}\n{rawBody}", api_secret).
+    // M5: BinancePay-Timestamp is in MILLISECONDS — divide by 1000 before comparing to time().
     public function signatureValid(Request $r, array $c): bool
     {
-        $ts = (string) $r->header('BinancePay-Timestamp');
-        if ($ts === '' || abs(time() - (int) $ts) > self::MAX_AGE_SECONDS) return false;
-        $expected = strtoupper(hash_hmac('sha512', $r->getContent(), $c['api_secret']));
-        return hash_equals($expected, (string) $r->header('BinancePay-Signature'));
+        $ts  = (string) $r->header('BinancePay-Timestamp');
+        $sig = (string) $r->header('BinancePay-Signature');
+        if ($ts === '' || $sig === '') return false;
+        if (abs(time() - intdiv((int) $ts, 1000)) > self::MAX_AGE_SECONDS) return false; // M5 (ms)
+        $expected = strtoupper(hash_hmac('sha512', $ts . "\n" . $r->getContent(), $c['api_secret']));
+        return hash_equals($expected, $sig);
     }
 
-    public function extractEventId(Request $r): string
+    public function isSuccessful(Request $r): bool
     {
-        return (string) ($r->json('bizId') ?? $r->json('data.prepayId'));
+        if ($r->json('bizType') !== 'PAY') return false;
+        return (($this->innerData($r)['bizStatus'] ?? '') === 'PAY_SUCCESS');
     }
+
+    public function extractEventId(Request $r): string { return (string) $r->json('id'); }
 
     public function extractEventTime(Request $r): ?\Carbon\Carbon
     {
-        $ts = $r->header('BinancePay-Timestamp');
-        return $ts ? \Carbon\Carbon::createFromTimestampUTC((int) $ts) : null;
+        $ts = (string) $r->header('BinancePay-Timestamp');
+        return $ts !== '' ? \Carbon\Carbon::createFromTimestampUTC(intdiv((int) $ts, 1000)) : null;
     }
 
     public function extractDeposit(Request $r): array
     {
-        $d = $r->json('data') ?? [];
+        $d = $this->innerData($r);
         return [
-            (string) ($d['referenceId'] ?? ''),
-            (int) round(((float) ($d['amount'] ?? 0)) * 100),
+            (string) ($d['merchantTradeNo'] ?? $d['referenceId'] ?? ''),
+            (int) round(((float) ($d['payAmount'] ?? $d['amount'] ?? 0)) * 100),
             (string) ($d['currency'] ?? 'USDT'),
         ];
+    }
+
+    /** Binance sends data as a JSON STRING inside the webhook body. */
+    private function innerData(Request $r): array
+    {
+        $data = $r->json('data');
+        if (is_string($data)) {
+            $decoded = json_decode($data, true);
+            $data = is_array($decoded) ? $decoded : [];
+        }
+        return is_array($data) ? $data : [];
     }
 }

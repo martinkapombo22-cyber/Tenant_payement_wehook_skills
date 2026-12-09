@@ -15,6 +15,15 @@ abstract class AbstractWebhookVerifier
 
     public const MAX_AGE_SECONDS = 300; // M5: anti-replay < 5 minutes
 
+    /**
+     * Whether the event represents a SUCCESSFUL payment (event type / status check).
+     * Default: true. Override per gateway so failed/pending events are never credited.
+     */
+    public function isSuccessful(Request $request): bool
+    {
+        return true;
+    }
+
     public function isReplay(Request $request): bool
     {
         $time = $this->extractEventTime($request);

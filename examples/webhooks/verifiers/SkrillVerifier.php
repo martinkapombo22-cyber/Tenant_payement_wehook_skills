@@ -11,6 +11,7 @@ class SkrillVerifier extends AbstractWebhookVerifier
     public function signatureValid(Request $r, array $c): bool
     {
         $f = $r->all(); // form-encoded POST
+        if (($f['status'] ?? '') !== '2') return false; // 2 = processed; pending/failed never passes
         $fields = [
             'merchant_id', 'transaction_id', 'mb_transaction_id', 'amount',
             'amount2', 'currency', 'status',

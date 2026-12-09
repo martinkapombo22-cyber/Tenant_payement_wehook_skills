@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - 'webhooks/**'
+      - 'examples/**'
       - '.github/workflows/webhooks-tests.yml'
   pull_request:
     paths:
       - 'webhooks/**'
+      - 'examples/**'
   workflow_dispatch:
 
 jobs:
@@ -21,8 +23,8 @@ jobs:
           php-version: '8.2'
           extensions: pdo_sqlite, curl
 
-      - name: Syntax check every endpoint
-        run: find webhooks -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Syntax check every PHP file (webhooks + examples)
+        run: find webhooks examples -name '*.php' -print0 | xargs -0 -n1 php -l
 
       - name: Run webhook test suite
         run: php webhooks/tests/run_tests.php
