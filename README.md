@@ -8,7 +8,8 @@
 
 ### 🌐 Live showcase
 
-A polished HTML landing page ships in [`docs/index.html`](docs/index.html). View it on GitHub, or enable **GitHub Pages** (Settings → Pages → Deploy from branch → `main` / `docs`) to publish it at `https://martinkapombo22-cyber.github.io/Tenant_payement_wehook_skills/`.
+**[▶ Open the live showcase](https://martinkapombo22-cyber.github.io/Tenant_payement_wehook_skills/)** — the polished HTML landing page ships in [`docs/index.html`](docs/index.html).
+To publish it (one step): **Settings → Pages → Deploy from a branch → `main` / `/docs` → Save**. The link above goes live instantly; it is the perfect storefront link for marketplace listings.
 
 ### What buyers get in one purchase
 
