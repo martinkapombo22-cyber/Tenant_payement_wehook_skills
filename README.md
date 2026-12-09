@@ -1,19 +1,21 @@
 # Tenant Payment Webhook Isolation — Skill IA universel
 
 > **Orchestrateur de paiements multi-tenant no-code avec isolation blindée** pour SaaS SMM white-label.
-> Laravel / PHP 8.2 / PostgreSQL. Compatible **Vibe Code, Claude Code, Codex, Cursor, Windsurf** et tout agent supportant le format `SKILL.md`.
+> Laravel / PHP 8.2 / PostgreSQL (+ ports Python/FastAPI et Node/Express). Compatible **Vibe, Claude Code, Codex, Cursor, Windsurf** et tout agent supportant le format `SKILL.md`.
+> **Économe en tokens** : chargement paresseux, ~1 Ko pour une réponse directe, un seul fichier par tâche.
 
 **Principe SaaS white-label :** le tenant (propriétaire de panneau) ne fait que **coller ses clés API 🔑** du moyen de paiement choisi. Le système fait tout le reste : génération du webhook `https://{tenant_domain}/api/payments/{gateway}/webhook`, vérification de signature, isolation, créditation, règles commerciales. **Zéro code écrit par le tenant.**
 
 ## Pourquoi ce Skill
 
-Conçu pour tout développeur construisant un **SaaS white-label multi-tenant** (panneaux SMM, comptes marchands, marketplaces). Il garantit :
+Conçu pour tout développeur construisant un **SaaS white-label multi-tenant** (panneaux SMM, comptes marchands, marketplaces), dans n'importe quel langage. Il garantit :
 
 - 🔒 **Isolation blindée** : chaque clé, webhook, transaction et solde appartient à un seul `tenant_id` ; aucun accès cross-tenant.
 - 🧩 **No-code réel** : catalogues de passerelles avec guides par fournisseur ; le tenant colle uniquement les clés listées.
 - 🛡️ **Sécurité webhook stricte** : HMAC sur corps brut, anti-rejeu < 5 min, idempotence `(tenant_id, provider_event_id)`, crédit transactionnel avec verrou.
-- 👻 **Secrets jamais ré-exposés** : stockage chiffré (`encrypted:array`), affichage masqué `si****ex`, rotation de clé zero-exposure.
+- 👻 **Secrets jamais ré-exposés** : stockage chiffré, affichage masqué `si****ex`, rotation de clé zero-exposure.
 - 💼 **5 règles commerciales par méthode** : description, bonus, frais, montant cumulé minimum, limites min/max.
+- ⚡ **Faible consommation de tokens IA** : voir `TOKEN_EFFICIENCY.md` (routage paresseux, budget par tâche, anti-patterns).
 
 ## Structure du dépôt
 
@@ -23,6 +25,7 @@ Conçu pour tout développeur construisant un **SaaS white-label multi-tenant** 
 | `AGENTS.md` | Contrat agent (Codex, Cursor, Windsurf, générique) |
 | `CLAUDE.md` | Instructions Claude Code |
 | `ENFORCEMENT.md` | Contrat strict MUST/NEVER, vérifiable en CI + grille de revue de PR |
+| `TOKEN_EFFICIENCY.md` | Règles de consommation de tokens IA minimale + budget par tâche |
 | `01_SECURITY_AND_ISOLATION.md` | Isolation, chiffrement, masquage, rotation zero-exposure |
 | `02_GATEWAY_CATALOG.md` | Catalogue no-code des passerelles + guide 4 étapes |
 | `03_WEBHOOK_VERIFICATION.md` | Pipeline webhook complet (signature, rejeu, idempotence, crédit) |
@@ -31,7 +34,7 @@ Conçu pour tout développeur construisant un **SaaS white-label multi-tenant** 
 | `06_API_ENDPOINTS.md` | Routes et contrats contrôleurs |
 | `07_PROVIDERS_DIRECTORY.md` | Annuaire fournisseurs SMM, auto-discovery, auto-provisioning 1-clic |
 | `08_ACCEPTANCE_CHECKLIST.md` | Critères d'acceptation |
-| `examples/` | Implémentation Laravel de référence annotée (migrations, modèles, verifier, contrôleur, service de crédit) |
+| `examples/` | Implémentations de référence annotées : **PHP/Laravel**, **Python/FastAPI**, **Node/Express** |
 | `providers/` | **Guides no-code par moyen de paiement** : clés à coller, où les trouver, schéma de signature |
 
 ## Passerelles couvertes (`providers/`)
@@ -42,7 +45,7 @@ Chaque guide précise : les **exactes clés que le tenant colle**, **où les tro
 
 ## Installation par agent IA
 
-### Vibe (Vibe Code)
+### Vibe
 Copiez le dossier du dépôt dans votre espace de Skills Vibe, ou référencez `SKILL.md` dans le prompt système du projet. Le skill se charge automatiquement quand la tâche concerne paiements multi-tenant, webhooks, isolation SaaS ou configuration de passerelles.
 
 ### Claude Code
@@ -52,25 +55,31 @@ git clone https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills
 # ou global
 git clone https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills.git ~/.claude/skills/tenant-payment-webhook-isolation
 ```
-`CLAUDE.md` (racine) est chargé automatiquement s'il est à la racine de votre projet ; sinon copiez son contenu dans votre `CLAUDE.md`.
 
 ### Codex (OpenAI) / tout agent AGENTS-compatible
-Le dépôt contient `AGENTS.md` à sa racine : clonez-le à la racine de votre projet ou dans le dossier d'instructions de l'agent.
+`AGENTS.md` à la racine est chargé automatiquement :
 ```bash
 git clone https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills.git ./tenant-payment-webhook-isolation
 ```
 
 ### Cursor / Windsurf
-Ajoutez le dépôt comme règle de projet (Cursor: Settings → Rules → référencez `SKILL.md` + `ENFORCEMENT.md`), ou clonez-le dans `.cursor/rules/` / le dossier de règles de Windsurf.
+Référencez `SKILL.md` + `ENFORCEMENT.md` comme règles de projet (Cursor: Settings → Rules), ou clonez dans `.cursor/rules/`.
 
 ### Tout autre agent / LLM
-Donnez simplement `SKILL.md` en entrée : sa table de routage indique les fichiers à lire selon la tâche. Les règles sont autoportantes en Markdown pur, sans dépendance.
+Donnez `SKILL.md` seul en entrée : sa table de routage indique les fichiers à lire selon la tâche. Les règles sont autoportantes en Markdown pur, sans dépendance.
+
+## Utilisation à grande échelle (CI, équipes, agents automatisés)
+
+- **Contexte système minimal** : injectez `SKILL.md` + `ENFORCEMENT.md` (~5 Ko) ; les autres fichiers sont ouverts par tool-call à la demande.
+- **Par passerelle** : `SKILL.md` + `providers/{gateway}.md` suffisent pour toute configuration (~3 Ko).
+- **CI/review** : branchez `ENFORCEMENT.md` (règles grep/AST + grille PR) sur vos pull requests.
+- **Multi-langage** : le pipeline est identique en Laravel, FastAPI et Express (voir `examples/`) ; portez-le avec le vérificateur générique HMAC (`providers/generic.md`).
 
 ## Comment l'utiliser dans votre SaaS
 
-1. **Modélisez la BDD** avec `05_DATABASE_SCHEMA.md` + `examples/migrations/`.
-2. **Implémentez le pipeline webhook** avec `03_WEBHOOK_VERIFICATION.md` + `examples/services/`.
-3. **Ajoutez une passerelle** : créez un guide `providers/{gateway}.md` (ou utilisez le générique HMAC), collez-y uniquement les clés requises.
+1. **Modélisez la BDD** avec `05_DATABASE_SCHEMA.md` + `examples/` (langage de votre choix).
+2. **Implémentez le pipeline webhook** avec `03_WEBHOOK_VERIFICATION.md` + l'exemple de votre langage.
+3. **Ajoutez une passerelle** : guide `providers/{gateway}.md` (ou générique HMAC), clés uniquement.
 4. **Verrouillez la qualité** : `ENFORCEMENT.md` en revue de PR + tests listés dans `examples/README.md`.
 5. **Validez** avec `08_ACCEPTANCE_CHECKLIST.md`.
 
@@ -80,7 +89,7 @@ Donnez simplement `SKILL.md` en entrée : sa table de routage indique les fichie
 2. **Jamais de secret en clair** : stockage chiffré, affichage masqué `si****ex`.
 3. **Le tenant ne colle que ses clés** ; tout le reste est automatique.
 4. **Tout webhook est hostile** jusqu'à preuve d'authenticité (HMAC + anti-rejeu + idempotence).
-5. **Crédit uniquement en `DB::transaction`** avec verrouillage de ligne.
+5. **Crédit uniquement en transaction DB** avec verrouillage de ligne.
 
 ## Licence
 
