@@ -15,12 +15,17 @@ This skill implements a **true white-label SaaS principle**: each tenant only pa
 4. **Every webhook is hostile until proven authentic.** Verify HMAC signature, anti-replay (< 5 min), and idempotency (`provider_event_id`) before touching a balance.
 5. **Credit only inside a DB transaction.** All balance mutations use `DB::transaction()` with row locks.
 
+## Strict enforcement (mandatory)
+
+`ENFORCEMENT.md` is the non-negotiable MUST/NEVER contract. Any code that violates a MUST or commits a NEVER must be fixed before delivery. Use its PR review grid on every pull request.
+
 ## Routing to support files
 
 Read the file that matches the task:
 
 | Task | File |
 |---|---|
+| Strict MUST/NEVER contract + PR review grid (read FIRST) | ENFORCEMENT.md |
 | Tenant isolation, security, sessions, secret storage | 01_SECURITY_AND_ISOLATION.md |
 | Adding/configuring a payment gateway (no-code, per-provider key instructions) | 02_GATEWAY_CATALOG.md |
 | Webhook pipeline: signature, anti-replay, idempotency, crediting | 03_WEBHOOK_VERIFICATION.md |
@@ -29,6 +34,7 @@ Read the file that matches the task:
 | Routes, endpoints, controller contracts | 06_API_ENDPOINTS.md |
 | SMM provider directory, auto-discovery, 1-click auto-provisioning | 07_PROVIDERS_DIRECTORY.md |
 | Final acceptance checklist | 08_ACCEPTANCE_CHECKLIST.md |
+| Reference Laravel implementation (annotated) | examples/ |
 
 ## Per-provider key guides
 
