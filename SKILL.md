@@ -1,6 +1,6 @@
 ---
 name: tenant-payment-webhook-isolation
-description: Load this skill when configuring multi-tenant payment gateways (webhooks, API keys, secrets), isolating tenants in a SMM SaaS panel, verifying payment webhooks (HMAC, anti-replay, idempotency), or setting up no-code payment providers (CinetPay, iKeePay, Cryptomus, PayPal, Flutterwave, Paystack, Binance Pay, Mobile Money, Manual). Also covers SMM provider directory, encrypted key storage, masked secrets (si****ex), and commercial rules per payment method. Framework: Laravel / PHP 8.2 / PostgreSQL.
+description: "Load this skill when configuring multi-tenant payment gateways, webhooks, API keys, secrets and isolation"
 ---
 
 # Tenant Payment Webhook Isolation — SaaS Multi-Tenant No-Code Payment Orchestrator
