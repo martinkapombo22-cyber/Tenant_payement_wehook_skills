@@ -313,5 +313,20 @@ $req = stripe_req(null, '', stripe_body('client-123', 'evt_stripe_3'));
 handle_stripe($req, $pdo, $tenant, $method);
 check(balance() === 100000, 'below min limit -> no credit');
 
+// ---- Security hardening ----
+// oversized body rejected before parsing (DoS guard)
+$bigReq = new WebhookRequest(str_repeat('x', WEBHOOK_MAX_BODY_BYTES + 1), [], HOST);
+check(request_rejected($bigReq) === 'body_too_large', 'hardening: oversized body rejected');
+check(request_rejected(new WebhookRequest('{}', [], HOST)) === null, 'hardening: normal body accepted');
+
+// Host-header spoofing: whitelist configured (M1)
+putenv('WEBHOOK_TRUSTED_HOSTS=' . HOST . ',other.test');
+[$t2, $m2] = bootstrap($pdo, new WebhookRequest('{}', [], 'spoofed.example'), 'stripe');
+check($t2 === null && $m2 === null, 'hardening: host outside whitelist -> rejected (M1)');
+[$t3, $m3] = bootstrap($pdo, new WebhookRequest('{}', [], HOST), 'stripe');
+check($t3 !== null && $m3 !== null, 'hardening: whitelisted host accepted');
+putenv('WEBHOOK_TRUSTED_HOSTS=');
+check(host_allowed('anything.example') === true, 'hardening: no whitelist -> default allow');
+
 echo "\n{$passed} passed, {$failures} failed\n";
 exit($failures === 0 ? 0 : 1);

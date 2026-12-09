@@ -43,6 +43,18 @@ Expected columns: `tenants(id, domain)`;
 `wallet_transactions(id, tenant_id, wallet_id, payment_method_id, gross_minor, bonus_minor, credited_minor, currency)`;
 `payment_webhook_events(id, tenant_id, payment_method_id, provider_event_id UNIQUE(tenant_id, provider_event_id), status, payload, processed_at)`.
 
+## Security hardening (built in)
+
+- **POST-only**: any other HTTP method is dropped (405).
+- **Body size guard**: webhook bodies larger than 64 KB are rejected before parsing (DoS guard).
+- **Host-header spoofing guard (M1)**: optionally pin the allowed tenant domains with
+  `WEBHOOK_TRUSTED_HOSTS="tenant1.example,tenant2.example"`. When unset, make sure your
+  reverse proxy is the authoritative source of the Host header.
+- **No information leaks (M8/N9)**: `display_errors` off, unexpected exceptions answered
+  with a silent 204, `X-Content-Type-Options: nosniff` on every response.
+- Keep HTTPS termination in front of these endpoints and enable your platform rate limiter
+  (Laravel: `throttle:60,1` as shown in `examples/webhooks/routes.php`).
+
 ## Tests
 
 `tests/run_tests.php` runs the full suite on an in-memory SQLite database:

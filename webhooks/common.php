@@ -6,6 +6,14 @@
 declare(strict_types=1);
 
 const WEBHOOK_MAX_AGE_SECONDS = 300; // M5
+const WEBHOOK_MAX_BODY_BYTES = 65536; // hardening: reject oversized webhook bodies
+
+// Hardening (production only; skipped under WEBHOOK_TESTING): never display errors,
+// a stack trace must never reach the caller (M8/N9).
+if (!defined('WEBHOOK_TESTING')) {
+    ini_set('display_errors', '0');
+    error_reporting(E_ALL);
+}
 
 if (!function_exists('db')) {
     /** Lazily opens the application database. Configure via env:
@@ -141,9 +149,37 @@ function resolve_method(PDO $db, string $tenantId, string $gateway): ?array
     return $row;
 }
 
+/** Hardening: oversize bodies are rejected before any parsing (DoS guard). */
+function request_rejected(WebhookRequest $req): ?string
+{
+    if (strlen($req->rawBody) > WEBHOOK_MAX_BODY_BYTES) {
+        return 'body_too_large';
+    }
+    return null;
+}
+
+/**
+ * Hardening against Host-header spoofing (M1). Optional whitelist via env:
+ * WEBHOOK_TRUSTED_HOSTS="tenant1.example,tenant2.example"
+ * When unset, any domain that resolves to a tenant is accepted — the reverse
+ * proxy must then be the authoritative source of the Host header.
+ */
+function host_allowed(string $host): bool
+{
+    $list = getenv('WEBHOOK_TRUSTED_HOSTS');
+    if ($list === false || trim($list) === '') {
+        return true;
+    }
+    $allowed = array_map('trim', explode(',', strtolower($list)));
+    return in_array(strtolower($host), $allowed, true);
+}
+
 /** M1: tenant resolution by domain, then the tenant's own method row. */
 function bootstrap(PDO $db, WebhookRequest $req, string $gateway): array
 {
+    if (!host_allowed($req->host)) { // hardening: Host-header spoofing guard
+        return [null, null];
+    }
     $tenant = resolve_tenant($db, $req->host);
     if ($tenant === null) {
         return [null, null];
@@ -281,6 +317,7 @@ function process_deposit(PDO $db, array $tenant, array $method, string $eventId,
 function respond(int $code): void
 {
     if (!defined('WEBHOOK_TESTING')) {
+        header('X-Content-Type-Options: nosniff'); // hardening
         http_response_code($code);
         exit;
     }

@@ -50,10 +50,22 @@ function handle_generic_hmac(WebhookRequest $req, PDO $db, array $tenant, array 
 }
 
 if (!defined('WEBHOOK_TESTING')) {
+    // Hardening: webhooks are POST-only; anything else is dropped without info (M8)
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        http_response_code(405);
+        exit;
+    }
     $req = WebhookRequest::capture();
+    if (request_rejected($req) !== null) {
+        respond(204); // hardening: oversized body (DoS guard), silent
+    }
     [$tenant, $method] = bootstrap(db(), $req, 'generic_hmac');
     if ($tenant === null || $method === null) {
         respond(204); // M8: silent, no tenant/method info leak
     }
-    respond(handle_generic_hmac($req, db(), $tenant, $method));
+    try {
+        respond(handle_generic_hmac($req, db(), $tenant, $method));
+    } catch (Throwable) {
+        respond(204); // M8/N9: never leak internals or stack traces
+    }
 }

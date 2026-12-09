@@ -66,10 +66,22 @@ function handle_paypal(WebhookRequest $req, PDO $db, array $tenant, array $metho
 }
 
 if (!defined('WEBHOOK_TESTING')) {
+    // Hardening: webhooks are POST-only; anything else is dropped without info (M8)
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        http_response_code(405);
+        exit;
+    }
     $req = WebhookRequest::capture();
+    if (request_rejected($req) !== null) {
+        respond(204); // hardening: oversized body (DoS guard), silent
+    }
     [$tenant, $method] = bootstrap(db(), $req, 'paypal');
     if ($tenant === null || $method === null) {
         respond(204); // M8: silent, no tenant/method info leak
     }
-    respond(handle_paypal($req, db(), $tenant, $method));
+    try {
+        respond(handle_paypal($req, db(), $tenant, $method));
+    } catch (Throwable) {
+        respond(204); // M8/N9: never leak internals or stack traces
+    }
 }
