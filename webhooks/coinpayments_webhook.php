@@ -10,14 +10,14 @@ require_once __DIR__ . '/common.php';
 
 function handle_coinpayments(WebhookRequest $req, PDO $db, array $tenant, array $method): int
 {
-    $c       = $method['credentials'];
+    $c        = $method['credentials'];
     $clientId = (string) ($c['client_id'] ?? '');
-    $secret  = (string) ($c['client_secret'] ?? '');
-    $url     = (string) ($c['webhook_url'] ?? '');
+    $url      = (string) ($c['webhook_url'] ?? '');
+    $secrets  = secret_candidates($c, 'client_secret'); // M10
     $hClient = $req->header('x-coinpayments-client');
     $hTs     = $req->header('x-coinpayments-timestamp');
     $hSig    = $req->header('x-coinpayments-signature');
-    if ($clientId === '' || $secret === '' || $url === '' || $hClient === '' || $hTs === '' || $hSig === '') {
+    if ($clientId === '' || $secrets === [] || $url === '' || $hClient === '' || $hTs === '' || $hSig === '') {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }
@@ -29,8 +29,14 @@ function handle_coinpayments(WebhookRequest $req, PDO $db, array $tenant, array 
 
     // M4: canonical message per docs — BOM, method, REGISTERED url, client, timestamp, RAW body.
     $canonical = "\u{FEFF}" . 'POST' . $url . $hClient . $hTs . $req->rawBody;
-    $expected  = base64_encode(hash_hmac('sha256', $canonical, $secret, true));
-    if (!hash_equals($expected, $hSig)) {
+    $valid = false;
+    foreach ($secrets as $secret) { // M10: active secret or '_previous' secret mid-rotation
+        if (hash_equals(base64_encode(hash_hmac('sha256', $canonical, $secret, true)), $hSig)) {
+            $valid = true;
+            break;
+        }
+    }
+    if (!$valid) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }

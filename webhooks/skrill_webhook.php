@@ -7,9 +7,9 @@ require_once __DIR__ . '/common.php';
 
 function handle_skrill(WebhookRequest $req, PDO $db, array $tenant, array $method): int
 {
-    $secret = (string) ($method['credentials']['secret_word'] ?? '');
+    $secrets = secret_candidates($method['credentials'], 'secret_word'); // M10
     $f      = $req->post; // Skrill posts form-encoded
-    if ($secret === '' || ((string) ($f['status'] ?? '')) !== '2') { // 2 = processed
+    if ($secrets === [] || ((string) ($f['status'] ?? '')) !== '2') { // 2 = processed
         return 204;
     }
     $joined = implode(':', [
@@ -20,9 +20,15 @@ function handle_skrill(WebhookRequest $req, PDO $db, array $tenant, array $metho
         (string) ($f['amount2'] ?? ''),
         (string) ($f['currency'] ?? ''),
         (string) ($f['status'] ?? ''),
-    ]) . ':' . $secret;
-    $expected = strtoupper(md5($joined)); // M4 (legacy documented scheme)
-    if (!hash_equals($expected, (string) ($f['md5sig'] ?? ''))) {
+    ]) . ':';
+    $valid = false;
+    foreach ($secrets as $secret) { // M10: active word or '_previous' word mid-rotation
+        if (hash_equals(strtoupper(md5($joined . $secret)), (string) ($f['md5sig'] ?? ''))) { // M4 (legacy documented scheme)
+            $valid = true;
+            break;
+        }
+    }
+    if (!$valid) {
         record_event($db, $tenant, $method, (string) ($f['mb_transaction_id'] ?? ''), 'invalid_signature', $f);
         return 204;
     }

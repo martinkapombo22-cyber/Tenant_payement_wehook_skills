@@ -10,16 +10,25 @@ require_once __DIR__ . '/common.php';
 
 function handle_btcpay(WebhookRequest $req, PDO $db, array $tenant, array $method): int
 {
-    $c      = $method['credentials'];
-    $secret = (string) ($c['webhook_secret'] ?? '');
-    if ($secret === '' || empty($c['api_key']) || empty($c['server_url'])) {
+    $c       = $method['credentials'];
+    $secrets = secret_candidates($c, 'webhook_secret'); // M10
+    if ($secrets === [] || empty($c['api_key']) || empty($c['server_url'])) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }
 
     // M4: constant-time compare over the RAW body; the header is "sha256=<hex>".
     $sig = $req->header('btcpay-sig');
-    if (!str_starts_with($sig, 'sha256=') || !hash_equals('sha256=' . hash_hmac('sha256', $req->rawBody, $secret), $sig)) {
+    $valid = false;
+    if (str_starts_with($sig, 'sha256=')) {
+        foreach ($secrets as $secret) { // M10: active key or '_previous' key mid-rotation
+            if (hash_equals('sha256=' . hash_hmac('sha256', $req->rawBody, $secret), $sig)) {
+                $valid = true;
+                break;
+            }
+        }
+    }
+    if (!$valid) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }

@@ -7,10 +7,17 @@ require_once __DIR__ . '/common.php';
 
 function handle_mpesa_daraja(WebhookRequest $req, PDO $db, array $tenant, array $method): int
 {
-    $token = (string) ($method['credentials']['callback_token'] ?? '');
-    if ($token !== '') {
-        $expected = 'Basic ' . base64_encode($token . ':');
-        if (!hash_equals($expected, $req->header('Authorization'))) {
+    $tokens = secret_candidates($method['credentials'], 'callback_token'); // M10
+    if ($tokens !== []) {
+        $auth  = $req->header('Authorization');
+        $valid = false;
+        foreach ($tokens as $token) { // M10: active token or '_previous' token mid-rotation
+            if (hash_equals('Basic ' . base64_encode($token . ':'), $auth)) {
+                $valid = true;
+                break;
+            }
+        }
+        if (!$valid) {
             record_event($db, $tenant, $method, '', 'invalid_signature');
             return 204;
         }

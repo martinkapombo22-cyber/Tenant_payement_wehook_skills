@@ -9,16 +9,22 @@ require_once __DIR__ . '/common.php';
 
 function handle_bitpay(WebhookRequest $req, PDO $db, array $tenant, array $method): int
 {
-    $token = (string) ($method['credentials']['api_token'] ?? '');
-    if ($token === '') {
+    $tokens = secret_candidates($method['credentials'], 'api_token'); // M10
+    if ($tokens === []) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }
 
     // M4: BitPay signs the JSON body with ALL whitespace removed; compare in constant time.
     $stripped = (string) preg_replace('/\s+/', '', $req->rawBody);
-    $expected = base64_encode(hash_hmac('sha256', $stripped, $token, true));
-    if (!hash_equals($expected, $req->header('x-signature'))) {
+    $valid = false;
+    foreach ($tokens as $token) { // M10: active token or '_previous' token mid-rotation
+        if (hash_equals(base64_encode(hash_hmac('sha256', $stripped, $token, true)), $req->header('x-signature'))) {
+            $valid = true;
+            break;
+        }
+    }
+    if (!$valid) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }

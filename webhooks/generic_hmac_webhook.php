@@ -13,20 +13,26 @@ function handle_generic_hmac(WebhookRequest $req, PDO $db, array $tenant, array 
     $c        = $method['credentials'];
     $scheme   = (string) ($c['signature_scheme'] ?? '');
     $header   = (string) ($c['signature_header'] ?? 'X-Signature');
-    $secret   = (string) ($c['secret'] ?? '');
     $provided = $req->header($header);
 
-    if ($scheme === '' || $secret === '' || $provided === '') { // N10
+    $secrets = secret_candidates($c, 'secret'); // M10
+    if ($scheme === '' || $secrets === [] || $provided === '') { // N10
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;
     }
 
-    $ok = match ($scheme) {
-        'hmac_sha256_hex'    => hash_equals(hash_hmac('sha256', $req->rawBody, $secret), $provided), // M4
-        'hmac_sha256_base64' => hash_equals(base64_encode(hash_hmac('sha256', $req->rawBody, $secret, true)), $provided),
-        'hmac_sha512_hex'    => hash_equals(hash_hmac('sha512', $req->rawBody, $secret), $provided),
-        default              => false, // N10
-    };
+    $ok = false;
+    foreach ($secrets as $secret) { // M10: active key or '_previous' key mid-rotation
+        $ok = match ($scheme) {
+            'hmac_sha256_hex'    => hash_equals(hash_hmac('sha256', $req->rawBody, $secret), $provided), // M4
+            'hmac_sha256_base64' => hash_equals(base64_encode(hash_hmac('sha256', $req->rawBody, $secret, true)), $provided),
+            'hmac_sha512_hex'    => hash_equals(hash_hmac('sha512', $req->rawBody, $secret), $provided),
+            default              => false, // N10
+        };
+        if ($ok) {
+            break;
+        }
+    }
     if (!$ok) {
         record_event($db, $tenant, $method, '', 'invalid_signature');
         return 204;

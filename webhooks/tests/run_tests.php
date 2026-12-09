@@ -374,5 +374,40 @@ check($t3 !== null && $m3 !== null, 'hardening: whitelisted host accepted');
 putenv('WEBHOOK_TRUSTED_HOSTS=');
 check(host_allowed('anything.example') === true, 'hardening: no whitelist -> default allow');
 
+
+// ---- M10: zero-downtime secret rotation ----
+reset_balance();
+$rotMethod = $methods['cryptomus'];
+$rotMethod['credentials']['api_secret'] = 'newSecret';
+$rotMethod['credentials']['api_secret_previous'] = 'cSecret'; // old key kept mid-rotation
+$rotRaw  = (string) json_encode(['uuid' => 'cp-rot-1', 'order_id' => 'client-123', 'status' => 'paid', 'amount' => '25.00', 'currency' => 'USD']);
+$rotReq  = new WebhookRequest($rotRaw, ['sign' => base64_encode(md5($rotRaw . 'cSecret', true))], HOST);
+check(handle_cryptomus($rotReq, $pdo, $tenant, $rotMethod) === 204, 'rotation: previous secret accepted mid-rotation (M10)');
+check(balance() === 102625, 'rotation: previous secret credits normally');
+
+reset_balance();
+$rotRaw2 = (string) json_encode(['uuid' => 'cp-rot-2', 'order_id' => 'client-123', 'status' => 'paid', 'amount' => '25.00', 'currency' => 'USD']);
+$rotReq2 = new WebhookRequest($rotRaw2, ['sign' => base64_encode(md5($rotRaw2 . 'newSecret', true))], HOST);
+check(handle_cryptomus($rotReq2, $pdo, $tenant, $rotMethod) === 204, 'rotation: active secret accepted (M10)');
+check(balance() === 102625, 'rotation: active secret credits normally');
+
+reset_balance();
+$rotRaw3 = (string) json_encode(['uuid' => 'cp-rot-3', 'order_id' => 'client-123', 'status' => 'paid', 'amount' => '25.00', 'currency' => 'USD']);
+$rotReq3 = new WebhookRequest($rotRaw3, ['sign' => base64_encode(md5($rotRaw3 . 'unknown', true))], HOST);
+check(handle_cryptomus($rotReq3, $pdo, $tenant, $rotMethod) === 204, 'rotation: unknown secret rejected');
+check(balance() === 100000, 'rotation: unknown secret -> no credit (M4)');
+
+// stripe: rotation via webhook_secret_previous
+reset_balance();
+$rotStripe = $methods['stripe'];
+$rotStripe['credentials']['webhook_secret'] = 'whsec_new';
+$rotStripe['credentials']['webhook_secret_previous'] = 'whsec_test_123';
+$rotTs   = (string) time();
+$rotRaw4 = (string) json_encode(stripe_body('client-123', 'evt_stripe_rot_1'));
+$rotSig4 = hash_hmac('sha256', $rotTs . '.' . $rotRaw4, 'whsec_test_123'); // signed with the OLD key
+$rotReq4 = new WebhookRequest($rotRaw4, ['stripe-signature' => "t={$rotTs},v1={$rotSig4}"], HOST);
+check(handle_stripe($rotReq4, $pdo, $tenant, $rotStripe) === 204, 'rotation: stripe previous key accepted (M10)');
+check(balance() === 102625, 'rotation: stripe previous key credits normally');
+
 echo "\n{$passed} passed, {$failures} failed\n";
 exit($failures === 0 ? 0 : 1);
