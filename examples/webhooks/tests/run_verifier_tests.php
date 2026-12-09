@@ -184,6 +184,7 @@ namespace {
     function now(): Carbon\Carbon { return Carbon\Carbon::now(); }
 
     require_once __DIR__ . '/../AbstractWebhookVerifier.php';
+    require_once __DIR__ . '/../verifiers/VerifierFactory.php';
     foreach (glob(__DIR__ . '/../verifiers/*Verifier.php') ?: [] as $file) {
         require_once $file;
     }
