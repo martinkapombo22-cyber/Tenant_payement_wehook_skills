@@ -155,6 +155,26 @@
   .gmark.big { margin-right: 0; margin-bottom: 14px; }
   .gmark.big::before { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
 
+  /* documentation grid */
+  .docs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 720px) { .docs { grid-template-columns: 1fr; } }
+  .doc-item {
+    display: flex; align-items: center; gap: 14px; text-decoration: none;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 15px 18px; transition: transform .2s, border-color .2s, background .2s;
+  }
+  .doc-item:hover { transform: translateY(-3px); border-color: rgba(109,140,255,.45); background: rgba(255,255,255,.06); }
+  .doc-num {
+    flex: none; width: 40px; height: 40px; border-radius: 10px; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 13px; font-weight: 800;
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+  }
+  .doc-item div { flex: 1; min-width: 0; }
+  .doc-item b { display: block; font-size: 15px; color: var(--text); }
+  .doc-item span { color: var(--muted); font-size: 13px; }
+  .doc-arrow { flex: none; color: var(--accent); font-size: 16px; transition: transform .2s; }
+  .doc-item:hover .doc-arrow { transform: translateX(4px); }
+
   /* roadmap */
   .road { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
   .road-item { display: flex; gap: 16px; align-items: flex-start; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; }
@@ -186,6 +206,7 @@
       <a href="#gateways">Gateways</a>
       <a href="#security">Security</a>
       <a href="#install">Install</a>
+      <a href="#docs">Docs</a>
       <a href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
@@ -293,6 +314,31 @@
     <div class="card reveal"><div class="icon">💜</div><h3>Vibe</h3><p>Copy the repository into your Vibe Skills space, or use the published registry skill <b>tenant-payment-webhook-isolation</b>.</p></div>
     <div class="card reveal"><div class="icon">🤖</div><h3>Claude Code</h3><p>git clone the repo into <b>.claude/skills/</b> — the skill loads automatically on any multi-tenant payment task.</p></div>
     <div class="card reveal"><div class="icon">⌨️</div><h3>Codex · Cursor · Windsurf</h3><p>AGENTS.md at the root loads automatically and routes the agent to the right file for each task.</p></div>
+  </div>
+</section>
+
+<section id="docs">
+  <div class="sec-head reveal">
+    <h2>The full <span class="grad-text">documentation</span>, linked</h2>
+    <p>Every file below opens rendered on GitHub — nothing is hidden behind the purchase. Audit it before you buy.</p>
+  </div>
+  <div class="docs reveal">
+<a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/SKILL.md" target="_blank" rel="noopener"><span class="doc-num">S</span><div><b>SKILL.md — Entry point</b><span>5 golden rules + the routing table every agent reads first.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/01_SECURITY_AND_ISOLATION.md" target="_blank" rel="noopener"><span class="doc-num">01</span><div><b>Security &amp; Isolation</b><span>Tenant isolation, encrypted secrets, masked display, zero-exposure key rotation.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/02_GATEWAY_CATALOG.md" target="_blank" rel="noopener"><span class="doc-num">02</span><div><b>Gateway Catalog</b><span>The no-code catalog: 19 gateways, exact keys per provider, 4-step integration.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/03_WEBHOOK_VERIFICATION.md" target="_blank" rel="noopener"><span class="doc-num">03</span><div><b>Webhook Verification</b><span>The full pipeline: signature, anti-replay, idempotency, transactional crediting.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/04_COMMERCIAL_RULES.md" target="_blank" rel="noopener"><span class="doc-num">04</span><div><b>Commercial Rules</b><span>Bonus, extra fee, minimum lifetime spent, limits — one computation order.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/05_DATABASE_SCHEMA.md" target="_blank" rel="noopener"><span class="doc-num">05</span><div><b>Database Schema</b><span>PostgreSQL schema and Laravel migrations for every table.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/06_API_ENDPOINTS.md" target="_blank" rel="noopener"><span class="doc-num">06</span><div><b>API Endpoints</b><span>Routes and controller contracts, admin and callback sides.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/07_PROVIDERS_DIRECTORY.md" target="_blank" rel="noopener"><span class="doc-num">07</span><div><b>Providers Directory</b><span>SMM provider directory, auto-discovery, 1-click auto-provisioning.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/08_ACCEPTANCE_CHECKLIST.md" target="_blank" rel="noopener"><span class="doc-num">08</span><div><b>Acceptance Checklist</b><span>Final acceptance criteria — ship only when every box is checked.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/ENFORCEMENT.md" target="_blank" rel="noopener"><span class="doc-num">E</span><div><b>ENFORCEMENT.md</b><span>The strict MUST/NEVER contract (M1-M10, N1-N10) + PR review grid.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/TOKEN_EFFICIENCY.md" target="_blank" rel="noopener"><span class="doc-num">T</span><div><b>TOKEN_EFFICIENCY.md</b><span>Minimal AI token consumption: lazy routing, per-task budgets.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/providers/README.md" target="_blank" rel="noopener"><span class="doc-num">P</span><div><b>providers/ — 19 guides</b><span>One no-code guide per gateway: keys to paste, where to find them, signature scheme.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/webhooks/README.md" target="_blank" rel="noopener"><span class="doc-num">W</span><div><b>webhooks/ — endpoints</b><span>Standalone per-gateway webhook endpoints + the full CI test suite.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/examples/README.md" target="_blank" rel="noopener"><span class="doc-num">X</span><div><b>examples/ — 3 ports</b><span>Reference implementations: PHP/Laravel, Python/FastAPI, Node/Express.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="doc-num">C</span><div><b>CHANGELOG.md</b><span>Versioned history — SemVer, every change documented.</span></div><span class="doc-arrow">→</span></a>
+    <a class="doc-item" href="https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"><span class="doc-num">G</span><div><b>CONTRIBUTING.md</b><span>How to add a gateway correctly; CI validates the structure.</span></div><span class="doc-arrow">→</span></a>
   </div>
 </section>
 
