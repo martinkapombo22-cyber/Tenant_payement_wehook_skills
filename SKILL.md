@@ -19,13 +19,18 @@ This skill implements a **true white-label SaaS principle**: each tenant only pa
 
 `ENFORCEMENT.md` is the non-negotiable MUST/NEVER contract. Any code that violates a MUST or commits a NEVER must be fixed before delivery. Use its PR review grid on every pull request.
 
+## Token efficiency (mandatory)
+
+`TOKEN_EFFICIENCY.md` defines how to load and use this skill with minimal token consumption: lazy loading via this routing table, one file per task, rule codes (M4, N7) instead of quoted paragraphs, never dumping file contents back to the user. Follow it in every conversation.
+
 ## Routing to support files
 
-Read the file that matches the task:
+Read ONLY the file that matches the task (never load all files):
 
 | Task | File |
 |---|---|
-| Strict MUST/NEVER contract + PR review grid (read FIRST) | ENFORCEMENT.md |
+| Strict MUST/NEVER contract + PR review grid (read FIRST when writing code) | ENFORCEMENT.md |
+| Minimal token consumption rules | TOKEN_EFFICIENCY.md |
 | Tenant isolation, security, sessions, secret storage | 01_SECURITY_AND_ISOLATION.md |
 | Adding/configuring a payment gateway (no-code, per-provider key instructions) | 02_GATEWAY_CATALOG.md |
 | Webhook pipeline: signature, anti-replay, idempotency, crediting | 03_WEBHOOK_VERIFICATION.md |
@@ -34,7 +39,7 @@ Read the file that matches the task:
 | Routes, endpoints, controller contracts | 06_API_ENDPOINTS.md |
 | SMM provider directory, auto-discovery, 1-click auto-provisioning | 07_PROVIDERS_DIRECTORY.md |
 | Final acceptance checklist | 08_ACCEPTANCE_CHECKLIST.md |
-| Reference Laravel implementation (annotated) | examples/ |
+| Reference implementations: PHP/Laravel, Python/FastAPI, Node/Express | examples/ |
 
 ## Per-provider key guides
 
@@ -42,6 +47,6 @@ Detailed "which keys to paste" instructions for each payment provider live in `p
 
 ## Environment assumptions
 
-- Laravel 10/11, PHP 8.2, PostgreSQL
+- Laravel 10/11, PHP 8.2, PostgreSQL (reference). The rules and pipeline are language-agnostic: see `examples/` for Python and Node ports.
 - Route pattern: `/panel/{tenant}/...` (admin side) and `https://{tenant_domain}/api/payments/{gateway}/webhook` (callback side)
 - Each tenant has its own custom domain; webhook URLs are generated from the tenant's domain, never from a global domain.
