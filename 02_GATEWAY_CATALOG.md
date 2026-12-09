@@ -8,9 +8,9 @@ Each tenant activates payment methods without writing code. The flow is always:
 
 ## A. List of active methods (`/payments/systems`)
 
-- Toggle ON/OFF instantané (AJAX), icon + display name shown to clients.
+- Instant ON/OFF toggle (AJAX), icon + display name shown to clients.
 - `⚙️` opens the edit sheet (`/payments/systems/{id}`).
-- **`Ordre de modification`**: drag & drop updating `sort_order` (client deposit page order).
+- **`Change order`**: drag & drop updating `sort_order` (client deposit page order).
 
 ## B. Catalog gateways
 
@@ -25,26 +25,26 @@ Each tenant activates payment methods without writing code. The flow is always:
 | Coinbase Commerce | auto | `api_key`, `webhook_shared_secret` | No KYC |
 | NowPayments | auto | `api_key`, `ipn_secret` | No KYC |
 | Stripe | auto | `publishable_key`, `secret_key`, `webhook_secret` | Standard |
-| PayPal | auto | `client_id`, `client_secret`, `webhook_id` (mode live/sandbox) | Standard |
+| PayPal | auto | `client_id`, `client_secret`, `webhook_id` (live/sandbox mode) | Standard |
 | Skrill | auto | `merchant_email`, `secret_word` | Standard |
 | Perfect Money | semi-auto | `payee_account`, `member_id`, `api_password` | No KYC |
 | Flutterwave | auto | `public_key`, `secret_key`, `encryption_key`, webhook `secret_hash` | Standard |
 | Paystack | auto | `public_key`, `secret_key` | Standard |
 | M-Pesa Daraja (Kenya) | auto | `consumer_key`, `consumer_secret`, `short_code`, `passkey` | Standard |
-| Mobile Money RDC (Orange/Airtel/M-PESA/Afrimoney) | manual or via aggregator | instructions + numbers, or aggregator keys | Standard |
+| Mobile Money DRC (Orange/Airtel/M-PESA/Afrimoney) | manual or via aggregator | instructions + numbers, or aggregator keys | Standard |
 
-- Badge `Ne nécessite pas de données personnelles` shown when `no_kyc_required = true` (crypto, no-KYC gateways).
+- `No personal data required` badge shown when `no_kyc_required = true` (crypto, no-KYC gateways).
 
 ## C. 4-step no-code integration guide (displayed dynamically)
 
-1. Créez un compte marchand sur la plateforme du fournisseur (lien direct vers son espace développeur).
-2. Copiez les clés listées dans le guide du fournisseur (aucune autre donnée requise).
-3. Collez les clés ici; le webhook est généré automatiquement, copiez-le en 1 clic vers le portail du fournisseur.
-4. Testez avec une micro-transaction; la santé de la passerelle passe à `active`.
+1. Create a merchant account on the provider's platform (direct link to its developer space).
+2. Copy the keys listed in the provider's guide (no other data required).
+3. Paste the keys here; the webhook is generated automatically, copy it in 1 click to the provider's portal.
+4. Test with a micro-transaction; the gateway's health turns to `active`.
 
 ## D. Edit sheet (`/payments/systems/{id}`)
 
-- All credential fields show masked values (`si****ex`), never plain text.
+- All credential fields show masked values (`si****ex`), never plaintext.
 - Empty or `*`-masked submissions preserve the existing encrypted value.
 - The 5 commercial toggles are documented in `04_COMMERCIAL_RULES.md`.
 - `Remove method` (red) deletes the method; secrets are hard-deleted with the row.
