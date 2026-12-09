@@ -238,7 +238,7 @@
     <div class="step"><div><b>Signature over the RAW body</b><span>Constant-time HMAC compare. Server-side re-verification (fail-closed) for gateways without a trusted local signature.</span></div></div>
     <div class="step"><div><b>Anti-replay</b><span>Provider event timestamps older than 5 minutes are rejected.</span></div></div>
     <div class="step"><div><b>Idempotency</b><span>Unique (tenant_id, provider_event_id). Duplicates acknowledge silently, never re-credit.</span></div></div>
-    <div class="step"><div><b>Amount &amp; currency validation</b><p class="hidden"></p><span>Min/max limits re-checked server-side on every webhook.</span></div></div>
+    <div class="step"><div><b>Amount &amp; currency validation</b><span>Min/max limits re-checked server-side on every webhook.</span></div></div>
     <div class="step"><div><b>Commercial rules</b><span>Fee charged to the client, bonus credited on top — from the gross amount, inside the transaction.</span></div></div>
     <div class="step"><div><b>Transactional crediting</b><span>One DB transaction: insert event, lock the balance row, insert the wallet transaction, commit.</span></div></div>
   </div>
