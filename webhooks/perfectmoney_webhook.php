@@ -15,14 +15,14 @@ function handle_perfectmoney(WebhookRequest $req, PDO $db, array $tenant, array 
         return 204;
     }
 
-    // N10: confirm the batch against the account history API
-    $d = function (string $fmt): string { return gmdate($fmt); };
+    // N10: confirm the batch against the account history API (2-day window: today's batches included)
+    $start = time() - 2 * 86400;
     $hist = gateway_http_post('https://perfectmoney.is/acct/history.asp', [
         'form' => [
             'AccountID'  => (string) $c['account_id'],
             'PassPhrase' => (string) $c['passphrase'],
-            'startmonth' => $d('m'), 'startday' => $d('d'), 'startyear' => $d('Y'),
-            'endmonth'   => $d('m'), 'endday'   => $d('d'), 'endyear'   => $d('Y'),
+            'startmonth' => gmdate('m', $start), 'startday' => gmdate('d', $start), 'startyear' => gmdate('Y', $start),
+            'endmonth'   => gmdate('m'), 'endday' => gmdate('d'), 'endyear' => gmdate('Y'),
         ],
     ]);
     if (!str_contains($hist['body'], '<batch>' . $batch . '</batch>')) {

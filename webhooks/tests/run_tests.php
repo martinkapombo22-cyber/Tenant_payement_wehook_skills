@@ -138,7 +138,7 @@ function mpesa_body(): array
 {
     return ['Body' => ['stkCallback' => ['CheckoutRequestID' => 'ws_CO_1', 'ResultCode' => 0,
         'CallbackMetadata' => ['Item' => [['Name' => 'Amount', 'Value' => 25],
-                                           ['Name' => 'PhoneNumber', 'Value' => '254700000000']]]]]];
+                                           ['Name' => 'PhoneNumber', 'Value' => 'client-123']]]]]];
 }
 
 $specs = [
