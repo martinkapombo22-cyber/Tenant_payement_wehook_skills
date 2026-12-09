@@ -113,7 +113,10 @@ namespace Illuminate\Support\Facades {
 
         private static function shift(): FakeResponse
         {
-            return array_shift($GLOBALS['HTTP_QUEUE'] ?? []) ?? new FakeResponse([], '{}');
+            if (empty($GLOBALS['HTTP_QUEUE'])) {
+                return new FakeResponse([], '{}');
+            }
+            return array_shift($GLOBALS['HTTP_QUEUE']);
         }
     }
 }
