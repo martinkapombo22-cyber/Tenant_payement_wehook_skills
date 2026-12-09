@@ -1,104 +1,99 @@
-# Tenant Payment Webhook Isolation — Skill IA universel
+# Tenant Payment Webhook Isolation — Universal AI Skill
 
-> **Orchestrateur de paiements multi-tenant no-code avec isolation blindée** pour SaaS SMM white-label.
-> Laravel / PHP 8.2 / PostgreSQL (+ ports Python/FastAPI et Node/Express). Compatible **Vibe, Claude Code, Codex, Cursor, Windsurf** et tout agent supportant le format `SKILL.md`.
-> **Économe en tokens** : chargement paresseux, ~1 Ko pour une réponse directe, un seul fichier par tâche.
+> **Multi-tenant no-code payment orchestrator with hardened tenant isolation** for white-label SaaS (SMM panels, merchant accounts, marketplaces).
+> Laravel / PHP 8.2 / PostgreSQL (+ Python/FastAPI and Node/Express ports). Works with **Vibe, Claude Code, Codex, Cursor, Windsurf** and any agent supporting the `SKILL.md` format.
+> **Token-efficient**: lazy loading, ~1 KB for a direct answer, one file per task.
 
-**Principe SaaS white-label :** le tenant (propriétaire de panneau) ne fait que **coller ses clés API 🔑** du moyen de paiement choisi. Le système fait tout le reste : génération du webhook `https://{tenant_domain}/api/payments/{gateway}/webhook`, vérification de signature, isolation, créditation, règles commerciales. **Zéro code écrit par le tenant.**
+**White-label SaaS principle:** the tenant (panel owner) only **pastes their own API keys** for the chosen payment method. The system does everything else: generates the webhook `https://{tenant_domain}/api/payments/{gateway}/webhook`, verifies signatures, isolates, credits, and applies commercial rules. **Zero code written by the tenant.**
 
-## Pourquoi ce Skill
+Also published to the Mistral AI Registry (workspace-shared) so Vibe agents can use it natively.
 
-Conçu pour tout développeur construisant un **SaaS white-label multi-tenant** (panneaux SMM, comptes marchands, marketplaces), dans n'importe quel langage. Il garantit :
+## Why this skill
 
-- 🔒 **Isolation blindée** : chaque clé, webhook, transaction et solde appartient à un seul `tenant_id` ; aucun accès cross-tenant.
-- 🧩 **No-code réel** : catalogues de passerelles avec guides par fournisseur ; le tenant colle uniquement les clés listées.
-- 🛡️ **Sécurité webhook stricte** : HMAC sur corps brut, anti-rejeu < 5 min, idempotence `(tenant_id, provider_event_id)`, crédit transactionnel avec verrou.
-- 👻 **Secrets jamais ré-exposés** : stockage chiffré, affichage masqué `si****ex`, rotation de clé zero-exposure.
-- 💼 **5 règles commerciales par méthode** : description, bonus, frais, montant cumulé minimum, limites min/max.
-- ⚡ **Faible consommation de tokens IA** : voir `TOKEN_EFFICIENCY.md` (routage paresseux, budget par tâche, anti-patterns).
+Built for any developer shipping a **multi-tenant white-label SaaS**, in any language. It guarantees:
 
-## Structure du dépôt
+- 🔒 **Hard tenant isolation**: every key, webhook, transaction and balance belongs to exactly one `tenant_id`; no cross-tenant access.
+- 🧩 **Real no-code**: gateway catalog with per-provider guides; the tenant pastes only the listed keys.
+- 🛡️ **Strict webhook security**: HMAC over the raw body, anti-replay < 5 min, idempotency `(tenant_id, provider_event_id)`, transactional crediting with row locks.
+- 👻 **Secrets never re-exposed**: encrypted storage (`encrypted:array`), masked display `si****ex`, zero-exposure key rotation.
+- 💼 **5 commercial rules per method**: description, bonus, extra fee, minimum lifetime spent, min/max limits.
+- ⚡ **Low AI token consumption**: see `TOKEN_EFFICIENCY.md` (lazy routing, per-task budget, anti-patterns).
 
-| Fichier | Contenu |
+## Repository structure
+
+| File | Content |
 |---|---|
-| `SKILL.md` | Point d'entrée : 5 règles d'or + table de routage |
-| `AGENTS.md` | Contrat agent (Codex, Cursor, Windsurf, générique) |
-| `CLAUDE.md` | Instructions Claude Code |
-| `ENFORCEMENT.md` | Contrat strict MUST/NEVER, vérifiable en CI + grille de revue de PR |
-| `TOKEN_EFFICIENCY.md` | Règles de consommation de tokens IA minimale + budget par tâche |
-| `01_SECURITY_AND_ISOLATION.md` | Isolation, chiffrement, masquage, rotation zero-exposure |
-| `02_GATEWAY_CATALOG.md` | Catalogue no-code des passerelles + guide 4 étapes |
-| `03_WEBHOOK_VERIFICATION.md` | Pipeline webhook complet (signature, rejeu, idempotence, crédit) |
-| `04_COMMERCIAL_RULES.md` | Les 5 règles commerciales + ordre de calcul unique |
-| `05_DATABASE_SCHEMA.md` | Schéma PostgreSQL complet (migrations Laravel) |
-| `06_API_ENDPOINTS.md` | Routes et contrats contrôleurs |
-| `07_PROVIDERS_DIRECTORY.md` | Annuaire fournisseurs SMM, auto-discovery, auto-provisioning 1-clic |
-| `08_ACCEPTANCE_CHECKLIST.md` | Critères d'acceptation |
-| `examples/` | Implémentations de référence annotées : **PHP/Laravel**, **Python/FastAPI**, **Node/Express** |
-| `providers/` | **Guides no-code par moyen de paiement** : clés à coller, où les trouver, schéma de signature |
+| `SKILL.md` | Entry point: 5 golden rules + routing table |
+| `AGENTS.md` | Agent contract (Codex, Cursor, Windsurf, generic) |
+| `CLAUDE.md` | Claude Code instructions |
+| `ENFORCEMENT.md` | Strict MUST/NEVER contract, CI-checkable + PR review grid |
+| `TOKEN_EFFICIENCY.md` | Minimal AI token consumption rules + per-task budget |
+| `01_SECURITY_AND_ISOLATION.md` | Isolation, encryption, masking, zero-exposure rotation |
+| `02_GATEWAY_CATALOG.md` | No-code gateway catalog + 4-step guide |
+| `03_WEBHOOK_VERIFICATION.md` | Full webhook pipeline (signature, replay, idempotency, crediting) |
+| `04_COMMERCIAL_RULES.md` | The 5 commercial rules + single computation order |
+| `05_DATABASE_SCHEMA.md` | Full PostgreSQL schema (Laravel migrations) |
+| `06_API_ENDPOINTS.md` | Routes and controller contracts |
+| `07_PROVIDERS_DIRECTORY.md` | SMM provider directory, auto-discovery, 1-click auto-provisioning |
+| `08_ACCEPTANCE_CHECKLIST.md` | Acceptance criteria |
+| `examples/` | Annotated reference implementations: **PHP/Laravel**, **Python/FastAPI**, **Node/Express** |
+| `providers/` | **No-code guides per payment method**: keys to paste, where to find them, signature scheme |
 
-## Passerelles couvertes (`providers/`)
+## Covered gateways (`providers/`)
 
-Manual (Mobile Money/virement/lien externe) · CinetPay · iKeePay · GeniusPay · Cryptomus · Binance Pay · PayPal · Flutterwave · Paystack · Mobile Money RDC (Orange, Airtel, M-PESA, Afrimoney) · Générique HMAC (toute autre passerelle documentée).
+Manual (Mobile Money/bank transfer/external links) · CinetPay · iKeePay · GeniusPay · Cryptomus · Binance Pay · Coinbase Commerce · NowPayments · Stripe · PayPal · Skrill · Perfect Money · Flutterwave · Paystack · M-Pesa Daraja (Kenya) · Mobile Money DRC (Orange, Airtel, M-PESA, Afrimoney) · Generic HMAC (any other documented gateway).
 
-Chaque guide précise : les **exactes clés que le tenant colle**, **où les trouver** chez le fournisseur, l'**URL webhook** à déclarer, et le **schéma de vérification** appliqué par le système.
+Each guide lists: the **exact keys the tenant pastes**, **where to find them** at the provider, the **webhook URL** to register, and the **verification scheme** the system applies.
 
-## Installation par agent IA
+## Install per AI agent
 
 ### Vibe
-Copiez le dossier du dépôt dans votre espace de Skills Vibe, ou référencez `SKILL.md` dans le prompt système du projet. Le skill se charge automatiquement quand la tâche concerne paiements multi-tenant, webhooks, isolation SaaS ou configuration de passerelles.
+Copy this repository folder into your Vibe Skills space, or reference `SKILL.md` in the project system prompt. The skill loads automatically whenever the task involves multi-tenant payments, webhooks, SaaS isolation or gateway configuration.
 
 ### Claude Code
 ```bash
-# projet
+# project
 git clone https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills.git .claude/skills/tenant-payment-webhook-isolation
-# ou global
+# or global
 git clone https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills.git ~/.claude/skills/tenant-payment-webhook-isolation
 ```
 
-### Codex (OpenAI) / tout agent AGENTS-compatible
-`AGENTS.md` à la racine est chargé automatiquement :
+### Codex (OpenAI) / any AGENTS.md-compatible agent
+`AGENTS.md` at the root loads automatically:
 ```bash
 git clone https://github.com/martinkapombo22-cyber/Tenant_payement_wehook_skills.git ./tenant-payment-webhook-isolation
 ```
 
 ### Cursor / Windsurf
-Référencez `SKILL.md` + `ENFORCEMENT.md` comme règles de projet (Cursor: Settings → Rules), ou clonez dans `.cursor/rules/`.
+Reference `SKILL.md` + `ENFORCEMENT.md` as project rules (Cursor: Settings → Rules), or clone into `.cursor/rules/`.
 
-### Tout autre agent / LLM
-Donnez `SKILL.md` seul en entrée : sa table de routage indique les fichiers à lire selon la tâche. Les règles sont autoportantes en Markdown pur, sans dépendance.
+### Any other agent / LLM
+Feed `SKILL.md` alone: its routing table points to the right file per task. The rules are self-contained plain Markdown with no dependencies.
 
-## Utilisation à grande échelle (CI, équipes, agents automatisés)
+## Large-scale usage (CI, teams, automated agents)
 
-- **Contexte système minimal** : injectez `SKILL.md` + `ENFORCEMENT.md` (~5 Ko) ; les autres fichiers sont ouverts par tool-call à la demande.
-- **Par passerelle** : `SKILL.md` + `providers/{gateway}.md` suffisent pour toute configuration (~3 Ko).
-- **CI/review** : branchez `ENFORCEMENT.md` (règles grep/AST + grille PR) sur vos pull requests.
-- **Multi-langage** : le pipeline est identique en Laravel, FastAPI et Express (voir `examples/`) ; portez-le avec le vérificateur générique HMAC (`providers/generic.md`).
+- **Minimal system context**: inject `SKILL.md` + `ENFORCEMENT.md` (~5 KB); other files open via tool-call on demand.
+- **Per gateway**: `SKILL.md` + `providers/{gateway}.md` cover the whole configuration task (~3 KB).
+- **CI/review**: wire `ENFORCEMENT.md` (grep/AST rules + PR grid) to your pull requests.
+- **Multi-language**: the pipeline is identical in Laravel, FastAPI and Express (see `examples/`); port it with the generic HMAC verifier (`providers/generic.md`).
 
-## Comment l'utiliser dans votre SaaS
+## How to use it in your SaaS
 
-1. **Modélisez la BDD** avec `05_DATABASE_SCHEMA.md` + `examples/` (langage de votre choix).
-2. **Implémentez le pipeline webhook** avec `03_WEBHOOK_VERIFICATION.md` + l'exemple de votre langage.
-3. **Ajoutez une passerelle** : guide `providers/{gateway}.md` (ou générique HMAC), clés uniquement.
-4. **Verrouillez la qualité** : `ENFORCEMENT.md` en revue de PR + tests listés dans `examples/README.md`.
-5. **Validez** avec `08_ACCEPTANCE_CHECKLIST.md`.
+1. **Model the database** with `05_DATABASE_SCHEMA.md` + `examples/` (your language).
+2. **Implement the webhook pipeline** with `03_WEBHOOK_VERIFICATION.md` + the example for your stack.
+3. **Add a gateway**: write `providers/{gateway}.md` (or use the generic HMAC guide), keys only.
+4. **Lock quality**: `ENFORCEMENT.md` as PR review grid + tests listed in `examples/README.md`.
+5. **Validate** with `08_ACCEPTANCE_CHECKLIST.md`.
 
-## Règles d'or (résumé)
+## Golden rules (summary)
 
-1. **Isolation totale** : chaque requête, webhook et transaction est scopée par `tenant_id`.
-2. **Jamais de secret en clair** : stockage chiffré, affichage masqué `si****ex`.
-3. **Le tenant ne colle que ses clés** ; tout le reste est automatique.
-4. **Tout webhook est hostile** jusqu'à preuve d'authenticité (HMAC + anti-rejeu + idempotence).
-5. **Crédit uniquement en transaction DB** avec verrouillage de ligne.
+1. **Total isolation**: every query, webhook and transaction is scoped by `tenant_id`.
+2. **No plaintext secrets**: encrypted storage, masked display `si****ex`.
+3. **The tenant only pastes keys**; everything else is automatic.
+4. **Every webhook is hostile** until proven authentic (HMAC + anti-replay + idempotency).
+5. **Credit only inside a DB transaction** with row locks.
 
-## Langues / Languages
-
-- 🇬🇧 **English**: `en/README.md` + `en/providers-quick-reference.md`, plus the English core files (SKILL.md, ENFORCEMENT.md, TOKEN_EFFICIENCY.md, 01–08, examples).
-- 🇫🇷 **Français**: `README.md`, `providers/*.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`.
-
-Also published to the Mistral AI Registry (workspace-shared) so Vibe agents can use it natively.
-
-## Licence
+## License
 
 Current: **MIT** (see `LICENSE`) — the most adoption-friendly choice: anyone can use, modify, embed and redistribute, including commercially.
 
@@ -109,6 +104,6 @@ Alternatives if your organization prefers:
 | **MIT** (current) | Maximum adoption, simplest compliance | Highest |
 | **Apache-2.0** | You want an explicit patent grant and a NOTICE file | High |
 | **CC BY 4.0** | Docs-only distribution without code | Medium (not for code) |
-| **Dual licensing** (MIT + commercial) | You want free community use + paid commercial support | Requires legal setup |
+| **Dual licensing** (MIT + commercial) | Free community use + paid commercial support | Requires legal setup |
 
 Whatever you pick, keep the golden rules (`SKILL.md`) and the strict contract (`ENFORCEMENT.md`) intact in every redistribution — this is the MIT license's additional condition here.

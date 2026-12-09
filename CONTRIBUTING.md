@@ -1,36 +1,36 @@
-# CONTRIBUTING.md — Contribuer au Skill
+# CONTRIBUTING.md — Contributing to the skill
 
-Merci de contribuer ! Ce Skill est utilisé par des développeurs sur plusieurs stacks et agents IA : toute contribution doit rester fidèle au principe et au format.
+Thanks for contributing! This skill is used by developers across stacks and AI agents: every contribution must stay true to the principle and the format.
 
-## Règles avant toute contribution
+## Rules before contributing
 
-1. **Le tenant ne colle que ses clés** : aucune contribution ne peut exiger du tenant plus que les clés listées dans son guide.
-2. **`ENFORCEMENT.md` est non négociable** : toute nouvelle passerelle, tout nouvel exemple de code doit respecter les règles MUST et éviter les NEVER.
-3. **Efficacité de tokens** : voir `TOKEN_EFFICIENCY.md`. Taille cible: guide passerelle ≤ 1,5 Ko, fichier de support ≤ 3,5 Ko, exemple de code ≤ 4 Ko.
+1. **The tenant only pastes keys**: no contribution may require more from the tenant than the keys listed in the guide.
+2. **`ENFORCEMENT.md` is non-negotiable**: every new gateway and code example must respect the MUST rules and avoid the NEVER ones.
+3. **Token efficiency**: see `TOKEN_EFFICIENCY.md`. Target sizes: gateway guide ≤ 1.5 KB, support file ≤ 3.5 KB, code example ≤ 4 KB.
 
-## Ajouter une nouvelle passerelle
+## Adding a new gateway
 
-1. Créez `providers/{passerelle}.md` en copiant la structure des guides existants: clés à coller (table), où les trouver, URL webhook, schéma de signature exact, statut crédité, particularités.
-2. Ajoutez la ligne correspondante dans `providers/README.md` et `02_GATEWAY_CATALOG.md`.
-3. **Sans secret de signature documenté**: la passerelle doit être proposée en mode **manuel**, ou en mode semi-automatique avec vérification API authentifiée (ex: Perfect Money), conformément à N10.
-4. Documentez le champ `provider_event_id` utilisé pour l'idempotence.
+1. Create `providers/{gateway}.md` following the existing structure: keys to paste (table), where to find them, webhook URL, exact signature scheme, credited status, specifics.
+2. Add the matching row in `providers/README.md` and `02_GATEWAY_CATALOG.md`.
+3. **Without a documented signing secret**: the gateway must ship in **manual** mode, or semi-automatic with authenticated API verification (e.g. Perfect Money), per rule N10.
+4. Document the `provider_event_id` field used for idempotency.
 
-## Ajouter un exemple de code (nouvelle stack)
+## Adding a code example (new stack)
 
-- Reprenez le pipeline identique (résolution tenant par domaine → signature sur corps brut → anti-rejeu < 5 min → idempotence → crédit transactionnel verrouillé).
-- Annotez chaque étape avec son code de règle (M1, M4, M5, M6, M7, M8, N3...).
-- Ajoutez la ligne dans `examples/README.md`.
+- Reuse the identical pipeline (tenant resolution by domain → signature over the raw body → anti-replay < 5 min → idempotency → transactional crediting with locks).
+- Annotate every step with its rule code (M1, M4, M5, M6, M7, M8, N3...).
+- Add the row in `examples/README.md`.
 
 ## Process
 
-1. Fork + branche `feat/{sujet}`.
-2. Passer la grille de revue de PR de `ENFORCEMENT.md` en auto-revue.
-3. PR avec description courte: quoi, pourquoi, quelles règles M/N sont couvertes.
-4. La CI (`.github/workflows/skill-lint.yml`) valide le format: frontmatter du `SKILL.md`, présence des fichiers requis, tailles cibles, liens du routage.
+1. Fork + branch `feat/{topic}`.
+2. Self-review with the PR grid in `ENFORCEMENT.md`.
+3. PR with a short description: what, why, which M/N rules are covered.
+4. CI (`.github/workflows/skill-lint.yml`) validates the format: `SKILL.md` frontmatter, required files, target sizes, routing links.
 
-## Ce que nous n'acceptons pas
+## What we do not accept
 
-- Stockage ou affichage de secrets en clair (M2, M3, N9).
-- Crédit hors transaction (N5) ou confiance au seul payload webhook (N4).
-- Règles dupliquées au lieu de référencées par leur code.
-- Fichiers de support > 5 Ko (perte d'efficacité de tokens).
+- Plaintext secret storage or display (M2, M3, N9).
+- Crediting outside a transaction (N5) or trusting a webhook payload alone (N4).
+- Duplicated rules instead of references by rule code.
+- Support files > 5 KB (token-efficiency loss).

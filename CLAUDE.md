@@ -1,29 +1,29 @@
 # CLAUDE.md — Claude Code
 
-Ce dépôt est un **Skill portable** : orchestrateur de paiements multi-tenant no-code avec isolation blindée, pour SaaS SMM white-label (Laravel / PHP 8.2 / PostgreSQL, ports Python/FastAPI et Node/Express inclus).
+This repository is a **portable Skill**: a multi-tenant no-code payment orchestrator with hardened tenant isolation, for white-label SaaS (Laravel / PHP 8.2 / PostgreSQL, Python/FastAPI and Node/Express ports included).
 
-## Chargement du Skill
+## Loading the skill
 
-- Point d'entrée : **`SKILL.md`** (règles d'or + table de routage).
-- Installation Claude Code : copier ce dossier dans `~/.claude/skills/tenant-payment-webhook-isolation/` ou dans `.claude/skills/` du projet.
-- Claude Code charge le skill via le frontmatter (name + description) et lit les fichiers de support à la demande.
+- Entry point: **`SKILL.md`** (golden rules + routing table).
+- Claude Code install: copy this folder into `~/.claude/skills/tenant-payment-webhook-isolation/` or the project's `.claude/skills/`.
+- Claude Code loads the skill via the frontmatter (name + description) and reads the support files on demand.
 
-## Règles à appliquer strictement dans tout code généré
+## Rules to enforce strictly in all generated code
 
-1. **Isolation** : chaque requête sur `tenant_payment_methods`, `tenant_providers`, `payment_webhook_events`, wallets est scopée `where('tenant_id', ...)`. Cross-tenant = 404.
-2. **Secrets** : casts chiffrés (`encrypted:array` / `encrypted`). Affichage uniquement `Str::mask($v, '*', 2, -2)`. Jamais de secret dans un `<input value>`, un log, une réponse JSON ou une erreur.
-3. **Webhooks** : HMAC sur le corps brut (comparaison temps constant), anti-rejeu < 5 min, idempotence `(tenant_id, provider_event_id)` unique, crédit dans une transaction DB + verrou de ligne. Retour 200/204 même en cas d'échec de validation (jamais d'echo).
-4. **No-code** : le formulaire du tenant ne demande que les champs listés dans `providers/{gateway}.md`. Webhook généré: `https://{tenant_domain}/api/payments/{gateway}/webhook`.
-5. **Règles commerciales** : ordre de calcul unique défini dans `04_COMMERCIAL_RULES.md` (gross → total_due avec frais → credited avec bonus).
+1. **Isolation**: every query on `tenant_payment_methods`, `tenant_providers`, `payment_webhook_events`, wallets is scoped `where('tenant_id', ...)`. Cross-tenant = 404.
+2. **Secrets**: encrypted casts (`encrypted:array` / `encrypted`). Display only `Str::mask($v, '*', 2, -2)`. Never a secret inside an `<input value>`, a log, a JSON response or an error.
+3. **Webhooks**: HMAC over the raw body (constant-time compare), anti-replay < 5 min, unique `(tenant_id, provider_event_id)` idempotency, credit inside a DB transaction + row lock. Return 200/204 even on validation failure (never echo).
+4. **No-code**: the tenant form only asks for the fields listed in `providers/{gateway}.md`. Generated webhook: `https://{tenant_domain}/api/payments/{gateway}/webhook`.
+5. **Commercial rules**: single computation order defined in `04_COMMERCIAL_RULES.md` (gross → total_due with fee → credited with bonus).
 
-## Efficacité des tokens
+## Token efficiency
 
-Suis `TOKEN_EFFICIENCY.md` : charger `SKILL.md` seul au départ, ouvrir un seul fichier de support par tâche via la table de routage, citer les codes M/N au lieu de recopier les paragraphes, ne jamais recopier le contenu d'un fichier du Skill dans une réponse.
+Follow `TOKEN_EFFICIENCY.md`: load `SKILL.md` alone at start, open one support file per task via the routing table, cite M/N codes instead of copying paragraphs, never dump a skill file's content into a reply.
 
-## Fichiers de référence
+## Reference files
 
-- Contrat strict : `ENFORCEMENT.md` (MUST/NEVER, checkable en CI)
-- Code de référence : `examples/` (PHP/Laravel, Python/FastAPI, Node/Express)
-- Guides passerelles : `providers/` (CinetPay, iKeePay, GeniusPay, Cryptomus, Binance Pay, PayPal, Flutterwave, Paystack, Mobile Money RDC, Manual, générique HMAC)
+- Strict contract: `ENFORCEMENT.md` (MUST/NEVER, CI-checkable)
+- Reference code: `examples/` (PHP/Laravel, Python/FastAPI, Node/Express)
+- Gateway guides: `providers/` (CinetPay, iKeePay, GeniusPay, Cryptomus, Binance Pay, Coinbase Commerce, NowPayments, Stripe, PayPal, Skrill, Perfect Money, Flutterwave, Paystack, M-Pesa Daraja, Mobile Money DRC, Manual, generic HMAC)
 
-Avant de livrer, vérifier `08_ACCEPTANCE_CHECKLIST.md`.
+Before delivering, run through `08_ACCEPTANCE_CHECKLIST.md`.
