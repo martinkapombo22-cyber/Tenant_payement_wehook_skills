@@ -14,6 +14,12 @@ class FlutterwaveVerifier extends AbstractWebhookVerifier
         return hash_equals($expected, (string) $r->header('verif-hash'));
     }
 
+    public function isSuccessful(Request $r): bool
+    {
+        return $r->json('event') === 'charge.completed'
+            && $r->json('data.status') === 'successful';
+    }
+
     public function extractEventId(Request $r): string { return (string) $r->json('data.id'); }
 
     public function extractEventTime(Request $r): ?\Carbon\Carbon

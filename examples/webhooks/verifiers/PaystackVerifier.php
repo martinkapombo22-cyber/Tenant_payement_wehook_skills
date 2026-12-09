@@ -14,6 +14,12 @@ class PaystackVerifier extends AbstractWebhookVerifier
         return hash_equals($expected, (string) $r->header('x-paystack-signature'));
     }
 
+    public function isSuccessful(Request $r): bool
+    {
+        return $r->json('event') === 'charge.success'
+            && $r->json('data.status') === 'success';
+    }
+
     public function extractEventId(Request $r): string { return (string) $r->json('data.id'); }
 
     public function extractEventTime(Request $r): ?\Carbon\Carbon

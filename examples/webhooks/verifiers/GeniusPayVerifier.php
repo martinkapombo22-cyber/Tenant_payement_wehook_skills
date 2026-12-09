@@ -14,6 +14,12 @@ class GeniusPayVerifier extends AbstractWebhookVerifier
         return hash_equals($expected, (string) $r->header('X-Signature'));
     }
 
+    public function isSuccessful(Request $r): bool
+    {
+        return ! $r->has('status')
+            || in_array((string) $r->json('status'), ['success', 'completed', 'paid'], true);
+    }
+
     public function extractEventId(Request $r): string { return (string) ($r->json('transaction_id') ?? $r->json('id')); }
 
     public function extractEventTime(Request $r): ?\Carbon\Carbon
