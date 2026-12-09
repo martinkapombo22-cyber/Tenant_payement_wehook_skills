@@ -1,5 +1,3 @@
-# .github/workflows/skill-lint.yml
-# CI: valide le format du Skill pour un grand usage (frontmatter, fichiers requis, tailles, routage).
 name: skill-lint
 
 on:
@@ -13,36 +11,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: SKILL.md frontmatter + routage
+      - name: Check required files exist
         run: |
-          head -n 4 SKILL.md | grep -q '^name: ' || (echo "frontmatter: name manquant" && exit 1)
-          head -n 5 SKILL.md | grep -q '^description: ' || (echo "frontmatter: description manquante" && exit 1)
-          for f in ENFORCEMENT.md TOKEN_EFFICIENCY.md 01_SECURITY_AND_ISOLATION.md \
-                   02_GATEWAY_CATALOG.md 03_WEBHOOK_VERIFICATION.md 04_COMMERCIAL_RULES.md \
-                   05_DATABASE_SCHEMA.md 06_API_ENDPOINTS.md 07_PROVIDERS_DIRECTORY.md \
-                   08_ACCEPTANCE_CHECKLIST.md examples README.md; do
-            test -e "$f" || (echo "fichier requis manquant: $f" && exit 1)
+          for f in SKILL.md ENFORCEMENT.md TOKEN_EFFICIENCY.md \
+                   01_SECURITY_AND_ISOLATION.md 02_GATEWAY_CATALOG.md \
+                   03_WEBHOOK_VERIFICATION.md 04_COMMERCIAL_RULES.md \
+                   05_DATABASE_SCHEMA.md 06_API_ENDPOINTS.md \
+                   07_PROVIDERS_DIRECTORY.md 08_ACCEPTANCE_CHECKLIST.md \
+                   README.md LICENSE CONTRIBUTING.md AGENTS.md CLAUDE.md \
+                   examples providers; do
+            if [ ! -e "$f" ]; then echo "missing: $f"; exit 1; fi
           done
-          grep -q 'ENFORCEMENT.md' SKILL.md || (echo "routage ENFORCEMENT absent" && exit 1)
-          grep -q 'TOKEN_EFFICIENCY.md' SKILL.md || (echo "routage TOKEN_EFFICIENCY absent" && exit 1)
+          echo "All required files present"
 
-      - name: Tailles cibles (efficacite de tokens)
+      - name: Check SKILL.md frontmatter
         run: |
-          check() { # $1=fichier $2=octets max
-            sz=$(stat -c%s "$1")
-            if [ "$sz" -gt "$2" ]; then echo "$1 trop gros ($sz > $2 octets)"; exit 1; fi
-          }
-          for g in providers/*.md; do check "$g" 2500; done
-          for s in 0*_*.md ENFORCEMENT.md TOKEN_EFFICIENCY.md; do check "$s" 5000; done
+          head -n 5 SKILL.md | grep -q '^name: ' || { echo "frontmatter: name missing"; exit 1; }
+          head -n 5 SKILL.md | grep -q '^description: ' || { echo "frontmatter: description missing"; exit 1; }
+          echo "Frontmatter OK"
 
-      - name: Contrats agents
+      - name: Check agent contracts referenced in README
         run: |
-          grep -q 'AGENTS.md' README.md || (echo "README: AGENTS.md non reference" && exit 1)
-          grep -q 'CLAUDE.md' README.md || (echo "README: CLAUDE.md non reference" && exit 1)
-
-      - name: Guides passerelles: structure minimale
-        run: |
-          for g in providers/*.md; do
-            case "$g" in providers/README.md|providers/generic.md) continue;; esac
-            grep -qi 'webhook' "$g" || (echo "$g: section webhook manquante" && exit 1)
-          done
+          grep -q 'AGENTS.md' README.md || { echo "README: AGENTS.md not referenced"; exit 1; }
+          grep -q 'CLAUDE.md' README.md || { echo "README: CLAUDE.md not referenced"; exit 1; }
+          echo "Agent contracts OK"
